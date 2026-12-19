@@ -47,6 +47,7 @@ dialog input,dialog textarea{width:100%}
     <select id="src"><option value="">全部出處</option></select>
     <select id="sort"><option value="new">日期新→舊</option><option value="old">日期舊→新</option><option value="name">名稱</option></select>
     <label><input id="lazy" type="checkbox" checked> 點擊才載入 gif（mp4 看到才自動播放）</label>
+    <label><input id="all" type="checkbox"> 顏色須全部符合</label>
     <button id="add">＋ 新增特效</button>
   </div>
   <div class="row" id="colors"></div>
@@ -129,7 +130,7 @@ function pair(d){const v=d.video;
   return v&&v.url?vcell("待機",v,v.start||0,v.cut||0)+vcell("攻擊",v,v.cut||0,v.end||0):cell("待機",d.idle)+cell("攻擊",d.atk)}
 function render(){
   const q=$("#q").value.trim().toLowerCase(), s=$("#src").value, so=$("#sort").value;
-  list=DATA.filter(d=>(!q||(d.name+d.src).toLowerCase().includes(q))&&(!s||d.src===s)&&[...selC].every(c=>(d.colors||[]).includes(c)));
+  list=DATA.filter(d=>(!q||(d.name+d.src).toLowerCase().includes(q))&&(!s||d.src===s)&&[...selC].every((!selC.size||([...selC][$("#all").checked?"every":"some"](c=>(d.colors||[]).includes(c))));
   list.sort((a,b)=>so==="name"?a.name.localeCompare(b.name,"zh-Hant"):so==="old"?(a.date||"").localeCompare(b.date||""):(b.date||"").localeCompare(a.date||""));
   $("#count").textContent=`（${list.length} 筆）`;
   $("#grid").innerHTML=list.slice(0,shown).map(d=>`<div class="card"><h2>${esc(d.name)}</h2>
@@ -142,7 +143,7 @@ function render(){
 }
 $("#grid").onclick=e=>{const b=e.target.closest(".box");if(b&&b.dataset.gif){b.innerHTML=`<img src="${b.dataset.gif}">`;b.dataset.gif=""}};
 $("#more").onclick=()=>{shown+=PAGE;render()};
-["q","src","sort","lazy"].forEach(id=>$("#"+id).addEventListener("input",()=>{shown=PAGE;render()}));
+["q","src","sort","lazy","all"].forEach(id=>$("#"+id).addEventListener("input",()=>{shown=PAGE;render()}));
 
 if(!location.search.includes("admin"))$("#add").style.display="none";
 $("#add").onclick=()=>$("#dlg").showModal(); $("#x").onclick=()=>$("#dlg").close();
