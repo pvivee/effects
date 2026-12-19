@@ -28,6 +28,11 @@ main{padding:16px;max-width:1200px;margin:auto}
 .cell{text-align:center;font-size:12px}
 .cell b{display:block;color:var(--sub);font-weight:500}
 .box{aspect-ratio:1/1;background:#000;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#888;font-size:12px;cursor:pointer}
+.box{position:relative}
+.zm{position:absolute;right:4px;top:4px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:4px;padding:1px 7px;font-size:14px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:50}
+#lb.on{display:flex}#lb video,#lb img{max-width:96vw;max-height:92vh;background:#000;border-radius:6px}
+#lbx{position:absolute;right:14px;top:8px;font-size:28px;color:#fff;background:none;border:0;cursor:pointer}
 .box img{width:100%;height:100%;object-fit:contain}
 .cell a{color:var(--lk);text-decoration:none}
 .dots{display:flex;gap:4px;justify-content:center;margin-top:6px}
@@ -79,6 +84,7 @@ dialog input,dialog textarea{width:100%}
   <div class="row"><button id="cp2">複製</button><button id="x2">關閉</button></div>
 </dialog>
 
+<div id="lb"><button id="lbx" title="關閉">✕</button><div id="lbc"></div></div>
 <script>
 /* ===== 資料區：每筆特效一個 {} ，到網址加 ?admin 的管理模式新增／編輯，再匯出貼回這裡 =====
  【官方 mp4（待機+攻擊同一支）】video:{url:"mp4網址",link:"圖源連結",cut:4.2}
@@ -88,7 +94,19 @@ dialog input,dialog textarea{width:100%}
  colors 可用：紅 橙 黃 綠 藍 紫 粉 白 黑 金 銀 彩  */
 // ▼▼ DATA 開始
 const DATA = [
- {"name":"123","date":"2026/11/26","src":"霜雪白兔箱子","colors":["藍"],"video":{"url":"https://tw.hicdn.beanfun.com/beanfun/WebImage/1794925474515.mp4","link":"","cut":6.84}}
+ {"name":"音符","date":"2021/01/21","src":"艾莉娜新風格箱子","colors":["橙","金","黃"],"idle":{"img":"https://i.imgur.com/Bws82WR.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4888591"},"atk":{"img":"https://i.imgur.com/3pcWuvS.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4888591"}},
+ {"name":"冰柱","date":"2021/01/21","src":"艾莉娜新風格箱子","colors":["藍","白"],"idle":{"img":"https://i.imgur.com/g0xwr87.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4888591"},"atk":{"img":"https://i.imgur.com/euHTBma.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4888591"}},
+ {"name":"碎片","date":"2021/01/21","src":"艾莉娜新風格箱子","colors":["彩","白"],"idle":{"img":"https://i.imgur.com/Ywtb6P9.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fwiki.mabinogiworld.com%2Fview%2FSpirit_Transformation_Liqueur_%28Shard%29"},"atk":{"img":"https://i.imgur.com/pkeYFxy.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fm.blog.naver.com%2FPostView.nhn%3FblogId%3Ddelas_%26logNo%3D222139178722%26searchKeyword%3D%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%ED%8C%8C%ED%8E%B8"}},
+ {"name":"可愛星星","date":"2021/01/07","src":"「與寵物一起」活動","colors":["粉","彩","藍","黃"],"idle":{"img":"https://i.imgur.com/sOPLcRO.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Ftw-event.beanfun.com%2FMabinogi%2FEventAD%2FEventAD.aspx%3FEventADID%3D7234"},"atk":{"img":"https://i.imgur.com/oTAqh54.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fwiki.mabinogiworld.com%2Fview%2FSpirit_Transformation_Liqueur_%28Lovely_Star%29"}},
+ {"name":"黑色閃電","date":"2020/10/15","src":"黑暗主教箱子","colors":["黑","藍"],"idle":{"img":"https://i.imgur.com/RqU3GE9.gif","link":""},"atk":{"img":"https://i.imgur.com/OMict7M.gif","link":""}},
+ {"name":"深淵力量","date":"2020/10/15","src":"黑暗主教箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/1rhnGOg.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fwiki.mabinogiworld.com%2Fview%2FSpirit_Transformation_Liqueur_%28Abyssal_Power%29"},"atk":{"img":"https://i.imgur.com/CcERFzk.gif","link":""}},
+ {"name":"烏鴉羽毛","date":"2020/08/27","src":"烏鴉羽翼箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/VzhjhTQ.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.fandom.com%2Fko%2Fwiki%2F%EC%A0%95%EB%A0%B9_%ED%98%95%EC%83%81%EB%B3%80%ED%99%98_%EB%A6%AC%ED%81%90%EB%A5%B4%28%ED%81%AC%EB%A1%9C%EC%9A%B0_%ED%8E%98%EB%8D%94%EC%A6%88%29"},"atk":{"img":"https://i.imgur.com/kmF4WKm.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fblog.naver.com%2FPostView.nhn%3FblogId%3Dtkdwl08%26logNo%3D222115874041%26parentCategoryNo%3D%26categoryNo%3D16%26viewDate%3D%26isShowPopularPosts%3Dtrue%26from%3Dsearch"}},
+ {"name":"白烏鴉","date":"2020/08/27","src":"烏鴉羽翼箱子","colors":["白"],"idle":{"img":"https://i.imgur.com/oHi6QtF.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4888057"},"atk":{"img":"https://i.imgur.com/wfJxxpk.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fm.blog.naver.com%2FPostView.nhn%3FblogId%3Dannaxanna%26logNo%3D222029166529%26searchKeyword%3D%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EC%A0%95%EB%A0%B9%20%ED%98%95%EC%83%81%EB%B3%80%ED%99%98%20%EB%A6%AC%ED%81%90%EB%A5%B4%28%ED%99%94%EC%9D%B4%ED%8A%B8%20%ED%81%AC%EB%A1%9C%EC%9A%B0%29"}},
+ {"name":"黑烏鴉","date":"2020/08/27","src":"烏鴉羽翼箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/Skvn1IQ.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4888057"},"atk":{"img":"https://i.imgur.com/GNxYH7o.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fm.blog.naver.com%2FPostView.nhn%3FblogId%3Dtkdwl08%26logNo%3D222000052051%26searchKeyword%3D%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%B8%94%EB%9E%99%20%ED%81%AC%EB%A1%9C%EC%9A%B0"}},
+ {"name":"花瓣","date":"2020/04/16","src":"優雅蓮花箱子","colors":["粉"],"idle":{"img":"https://i.imgur.com/KFBttVh.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4887695"},"atk":{"img":"https://i.imgur.com/vl28xG1.gif","link":""}},
+ {"name":"光之粉末","date":"2020/04/16","src":"優雅蓮花箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/eCa3r0A.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4887695"},"atk":{"img":"https://i.imgur.com/xHomr4Y.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fblog.naver.com%2FPostView.nhn%3FblogId%3Dpeter_pan79%26logNo%3D221718710748%26redirect%3DDlog%26widgetTypeCall%3Dtrue%26directAccess%3Dfalse"}},
+ {"name":"黑霧","date":"2020/03/26","src":"幽冥使者封印箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/nC7qImz.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4887935"},"atk":{"img":"https://i.imgur.com/PcrrdbX.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4887935"}},
+ {"name":"金光","date":"2019/12/05","src":"精靈武器改版紀念活動","colors":["金","黃"],"idle":{"img":"https://wiki.mabinogiworld.com/images/1/14/Spirit_Transformation_Liqueur_%28Golden%29_Effect.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Golden)"},"atk":{"img":"https://wiki.mabinogiworld.com/images/4/4b/Spirit_Transformation_Liqueur_%28Golden%29_Critical.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Golden)"}}
 ];
 // ▲▲ DATA 結束
 const ADMIN=location.search.includes("admin");
@@ -116,12 +134,12 @@ function cell(label,o){
     ? ($("#lazy").checked ? (o.poster?`<img loading="lazy" src="${esc(o.poster)}" data-gif="${esc(o.img)}">`:`▶ 點擊播放`)
                           : `<img loading="lazy" src="${esc(o.img)}">`)
     : "尚未放圖";
-  return `<div class="cell"><b>${label}</b><div class="box" data-gif="${esc(o.img)}">${inner}</div>`+
+  return `<div class="cell"><b>${label}</b><div class="box" data-gif="${esc(o.img)}" data-full="${esc(o.img)}">${inner}${o.img?`<button class="zm" title="放大">⛶</button>`:""}</div>`+
          (o.link?`<a href="${esc(o.link)}" target="_blank" rel="noopener">圖源</a>`:"")+`</div>`;
 }
 function vcell(label,v,a,b){
   if(!v.url)return `<div class="cell"><b>${label}</b><div class="box">尚未放影片</div></div>`;
-  return `<div class="cell"><b>${label}</b><div class="box"><video muted playsinline preload="none" data-src="${esc(v.url)}" data-a="${a}" data-b="${b}" style="width:100%;height:100%;object-fit:contain"></video></div>`+
+  return `<div class="cell"><b>${label}</b><div class="box"><video muted playsinline preload="none" data-src="${esc(v.url)}" data-a="${a}" data-b="${b}" style="width:100%;height:100%;object-fit:contain"></video><button class="zm" title="放大">⛶</button></div>`+
     (v.link?`<a href="${esc(v.link)}" target="_blank" rel="noopener">圖源</a>`:"")+`</div>`;
 }
 const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
@@ -149,7 +167,20 @@ $("#grid").onclick=e=>{
   const be=e.target.closest("[data-e]"),bx=e.target.closest("[data-x]");
   if(be)return openForm(+be.dataset.e);
   if(bx){const i=+bx.dataset.x;if(confirm(`確定刪除「${D[i].name}」？`)){D.splice(i,1);saveWork();refreshSrc();render();bar()}return}
-  const b=e.target.closest(".box");if(b&&b.dataset.gif){b.innerHTML=`<img src="${b.dataset.gif}">`;b.dataset.gif=""}};
+  const b=e.target.closest(".box");if(!b)return;
+  if(e.target.closest(".zm")||b.querySelector("video"))return openLB(b);
+  if(b.dataset.gif){b.innerHTML=`<img src="${b.dataset.gif}">${ZMB}`;b.dataset.gif="";return}
+  if(b.dataset.full)openLB(b)};
+const ZMB='<button class="zm" title="放大">⛶</button>';
+function openLB(b){const v=b.querySelector("video"),c=$("#lbc");
+  if(v){c.innerHTML=`<video muted playsinline autoplay data-a="${v.dataset.a}" data-b="${v.dataset.b}" src="${v.src||v.dataset.src}"></video>`;
+    const x=c.firstChild;x.addEventListener("loadedmetadata",()=>{x.currentTime=+x.dataset.a;x.play().catch(()=>{})})}
+  else if(b.dataset.full)c.innerHTML=`<img src="${b.dataset.full}">`;
+  else return;
+  $("#lb").classList.add("on")}
+function closeLB(){$("#lb").classList.remove("on");$("#lbc").innerHTML=""}
+$("#lb").onclick=e=>{if(e.target.id!=="lbc"&&e.target.tagName!=="VIDEO"&&e.target.tagName!=="IMG")closeLB()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLB()});
 $("#more").onclick=()=>{shown+=PAGE;render()};
 ["q","src","sort","lazy","all"].forEach(id=>$("#"+id).addEventListener("input",()=>{shown=PAGE;render()}));
 
