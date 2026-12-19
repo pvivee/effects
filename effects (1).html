@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>遊戲特效圖鑑</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--tx:#222;--sub:#666;--bd:#ddd;--ac:#d9534f;--lk:#1a7fa3}
+@media(prefers-color-scheme:dark){:root{--bg:#16171a;--card:#202226;--tx:#eee;--sub:#9a9ea6;--bd:#34373d;--ac:#ff7b72;--lk:#6cc4e0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Noto Sans TC",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--bd)}
+h1{margin:0 0 8px;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+input,select,button,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 10px}
+#q{flex:1;min-width:160px}
+button{cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:13px}
+.chip i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(128,128,128,.5);display:inline-block}
+.chip.on{outline:2px solid var(--ac)}
+main{padding:16px;max-width:1200px;margin:auto}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px}
+.card h2{margin:0;font-size:16px;color:var(--ac);text-align:center}
+.meta{text-align:center;font-size:12.5px;color:var(--sub);margin:2px 0 8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cell{text-align:center;font-size:12px}
+.cell b{display:block;color:var(--sub);font-weight:500}
+.box{aspect-ratio:1/1;background:#000;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#888;font-size:12px;cursor:pointer}
+.box img{width:100%;height:100%;object-fit:contain}
+.cell a{color:var(--lk);text-decoration:none}
+.dots{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.dots i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(128,128,128,.5)}
+#more{display:block;margin:20px auto}
+#count{color:var(--sub);font-size:13px}
+#bar{align-items:center}.adm{display:flex;gap:6px;justify-content:center;margin-top:8px}.adm button{font-size:12px;padding:2px 10px}
+dialog{max-width:520px;width:92%;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px}
+dialog label{display:block;margin:6px 0 2px;font-size:13px;color:var(--sub)}
+dialog input,dialog textarea{width:100%}
+</style>
+</head>
+<body>
+<header>
+  <h1>遊戲特效圖鑑 <span id="count"></span></h1>
+  <div class="row">
+    <input id="q" type="search" placeholder="搜尋名字、出處…">
+    <select id="src"><option value="">全部出處</option></select>
+    <select id="sort"><option value="new">日期新→舊</option><option value="old">日期舊→新</option><option value="name">名稱</option></select>
+    <label><input id="lazy" type="checkbox" checked> 點擊才載入 gif（mp4 看到才自動播放）</label>
+    <label title="勾選：特效須同時包含所選的每個顏色"><input id="all" type="checkbox"> 顏色須全部符合</label>
+    <button id="add">＋ 新增特效</button>
+  </div>
+  <div class="row" id="colors"></div>
+</header>
+<div id="bar" class="row" style="display:none;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--bd);margin:0"><b>管理模式</b><span id="bt" style="font-size:13px"></span><button id="exp">匯出全部資料</button><button id="rst">放棄修改</button></div>
+<main><div id="grid"></div><button id="more">載入更多</button></main>
+
+<dialog id="dlg">
+  <h3 id="dh" style="margin:0">新增特效</h3>
+  <label>名稱</label><input id="f_name">
+  <label>日期（例 2026/10/01）</label><input id="f_date">
+  <label>出處（轉蛋／活動／通行證…）</label><input id="f_src" list="srcs"><datalist id="srcs"></datalist>
+  <label>顏色（可複選，點一下選取／取消）</label><div id="f_colors" class="row" style="margin:0"></div>
+  <label>官方 mp4 網址（待機＋攻擊同一支）／ 圖源連結</label><input id="f_v" placeholder="mp4 網址"><input id="f_vl" placeholder="圖源連結" style="margin-top:4px">
+  <video id="pv" controls muted loop style="width:100%;margin-top:6px;display:none;background:#000"></video>
+  <div id="pvmsg" style="font-size:13px;color:var(--ac);margin-top:4px"></div>
+  <div class="row"><button id="det" type="button">自動偵測顏色</button><label style="margin:0">或選本機影片：<input id="f_file" type="file" accept="video/*" style="width:auto;border:0;padding:0"></label></div>
+  <div class="row"><span>切點 <input id="f_cut" type="number" step="0.01" style="width:90px"> 秒</span><button id="setcut" type="button">用目前播放位置當切點</button></div>
+  <label>——或：gif／已分開的圖——</label>
+  <label>待機圖網址 ／ 圖源連結</label><input id="f_i" placeholder="圖片網址"><input id="f_il" placeholder="圖源連結" style="margin-top:4px">
+  <label>攻擊圖網址 ／ 圖源連結</label><input id="f_a" placeholder="圖片網址"><input id="f_al" placeholder="圖源連結" style="margin-top:4px">
+  <div class="row"><button id="save" type="button">儲存</button><button id="x" type="button">關閉</button></div>
+</dialog>
+<dialog id="dlg2">
+  <h3 style="margin:0">匯出全部資料</h3>
+  <p style="font-size:13px;color:var(--sub)">按「複製」，到 GitHub 編輯 index.html，把「▼▼ DATA 開始」與「▲▲ DATA 結束」兩行<b>中間</b>的內容整段換成這個，再 Commit。</p>
+  <textarea id="out2" rows="10" readonly></textarea>
+  <div class="row"><button id="cp2">複製</button><button id="x2">關閉</button></div>
+</dialog>
+
+<script>
+/* ===== 資料區：每筆特效一個 {} ，到網址加 ?admin 的管理模式新增／編輯，再匯出貼回這裡 =====
+ 【官方 mp4（待機+攻擊同一支）】video:{url:"mp4網址",link:"圖源連結",cut:4.2}
+   cut = 待機結束／攻擊開始的秒數；選填：start(待機起點,預設0)、end(攻擊終點,預設到影片結尾)
+ 【gif 或已分開的圖】idle:{img,link}、atk:{img,link}
+ idle = 待機特效，atk = 攻擊特效；img = 圖片網址(Meee)，link = 圖源連結，poster = 靜態縮圖(選填，載入最快)
+ colors 可用：紅 橙 黃 綠 藍 紫 粉 白 黑 金 銀 彩  */
+// ▼▼ DATA 開始
+const DATA = [
+ {"name":"123","date":"2026/11/26","src":"霜雪白兔箱子","colors":["藍"],"video":{"url":"https://tw.hicdn.beanfun.com/beanfun/WebImage/1794925474515.mp4","link":"","cut":6.84}}
+];
+// ▲▲ DATA 結束
+const ADMIN=location.search.includes("admin");
+let D=JSON.parse(JSON.stringify(DATA));
+if(ADMIN){try{const t=localStorage.getItem("fx_work");if(t)D=JSON.parse(t)}catch(e){}}
+/* ===== 以下不用改 ===== */
+const COLORS={紅:"#e53935",橙:"#fb8c00",黃:"#fdd835",綠:"#43a047",藍:"#1e88e5",紫:"#8e24aa",粉:"#f48fb1",白:"#fafafa",黑:"#212121",金:"#d4af37",銀:"#b0b7c3",彩:"linear-gradient(135deg,#f44336,#ffeb3b,#4caf50,#2196f3,#9c27b0)"};
+const $=s=>document.querySelector(s), PAGE=24;
+let selC=new Set(), shown=PAGE, list=[];
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function refreshSrc(){const cur=$("#src").value,L=[...new Set(D.map(d=>d.src))].filter(Boolean).map(x=>`<option>${esc(x)}</option>`).join("");
+  $("#src").innerHTML='<option value="">全部出處</option>'+L;$("#src").value=cur;$("#srcs").innerHTML=L}
+refreshSrc();
+Object.keys(COLORS).forEach(c=>{
+  const b=document.createElement("span");b.className="chip";b.style.cssText="border:1px solid var(--bd);cursor:pointer";
+  b.innerHTML=`<i style="background:${COLORS[c]}"></i>${c}`;
+  b.onclick=()=>{selC.has(c)?selC.delete(c):selC.add(c);b.classList.toggle("on");shown=PAGE;render()};
+  $("#colors").append(b);
+});
+
+function cell(label,o){
+  o=o||{};
+  const inner=o.img
+    ? ($("#lazy").checked ? (o.poster?`<img loading="lazy" src="${esc(o.poster)}" data-gif="${esc(o.img)}">`:`▶ 點擊播放`)
+                          : `<img loading="lazy" src="${esc(o.img)}">`)
+    : "尚未放圖";
+  return `<div class="cell"><b>${label}</b><div class="box" data-gif="${esc(o.img)}">${inner}</div>`+
+         (o.link?`<a href="${esc(o.link)}" target="_blank" rel="noopener">圖源</a>`:"")+`</div>`;
+}
+function vcell(label,v,a,b){
+  if(!v.url)return `<div class="cell"><b>${label}</b><div class="box">尚未放影片</div></div>`;
+  return `<div class="cell"><b>${label}</b><div class="box"><video muted playsinline preload="none" data-src="${esc(v.url)}" data-a="${a}" data-b="${b}" style="width:100%;height:100%;object-fit:contain"></video></div>`+
+    (v.link?`<a href="${esc(v.link)}" target="_blank" rel="noopener">圖源</a>`:"")+`</div>`;
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
+  if(e.isIntersecting){if(!v.src){v.src=v.dataset.src;v.addEventListener("loadedmetadata",()=>{v.currentTime=+v.dataset.a});v.addEventListener("error",()=>{v.parentNode.textContent="影片無法載入"})}v.play().catch(()=>{})}else v.pause()}),{rootMargin:"150px"});
+setInterval(()=>document.querySelectorAll("video[data-a]").forEach(v=>{
+  if(v.paused||!v.duration)return;const a=+v.dataset.a,b=+v.dataset.b||v.duration;
+  if(v.currentTime>=b-0.03||v.currentTime<a-0.3)v.currentTime=a}),40);
+function pair(d){const v=d.video;
+  return v&&v.url?vcell("待機",v,v.start||0,v.cut||0)+vcell("攻擊",v,v.cut||0,v.end||0):cell("待機",d.idle)+cell("攻擊",d.atk)}
+function render(){
+  const q=$("#q").value.trim().toLowerCase(), s=$("#src").value, so=$("#sort").value;
+  list=D.filter(d=>(!q||(d.name+d.src).toLowerCase().includes(q))&&(!s||d.src===s)&&(!selC.size||([...selC][$("#all").checked?"every":"some"](c=>(d.colors||[]).includes(c)))));
+  list.sort((a,b)=>so==="name"?a.name.localeCompare(b.name,"zh-Hant"):so==="old"?(a.date||"").localeCompare(b.date||""):(b.date||"").localeCompare(a.date||""));
+  $("#count").textContent=`（${list.length} 筆）`;
+  $("#grid").innerHTML=list.slice(0,shown).map(d=>`<div class="card"><h2>${esc(d.name)}</h2>
+    <div class="meta">${esc(d.date)}${d.date&&d.src?"　":""}${esc(d.src)}</div>
+    <div class="pair">${pair(d)}</div>
+    ${ADMIN?`<div class="adm"><button data-e="${D.indexOf(d)}">編輯</button><button data-x="${D.indexOf(d)}">刪除</button></div>`:""}
+    <div class="dots">${(d.colors||[]).map(c=>`<i title="${c}" style="background:${COLORS[c]||"#888"}"></i>`).join("")}</div></div>`).join("")
+    ||'<p style="text-align:center;color:var(--sub)">找不到符合的特效</p>';
+  $("#more").style.display=list.length>shown?"block":"none";
+  document.querySelectorAll("video[data-a]").forEach(v=>io.observe(v));
+}
+$("#grid").onclick=e=>{
+  const be=e.target.closest("[data-e]"),bx=e.target.closest("[data-x]");
+  if(be)return openForm(+be.dataset.e);
+  if(bx){const i=+bx.dataset.x;if(confirm(`確定刪除「${D[i].name}」？`)){D.splice(i,1);saveWork();refreshSrc();render();bar()}return}
+  const b=e.target.closest(".box");if(b&&b.dataset.gif){b.innerHTML=`<img src="${b.dataset.gif}">`;b.dataset.gif=""}};
+$("#more").onclick=()=>{shown+=PAGE;render()};
+["q","src","sort","lazy","all"].forEach(id=>$("#"+id).addEventListener("input",()=>{shown=PAGE;render()}));
+
+if(!location.search.includes("admin"))$("#add").style.display="none";
+$("#add").onclick=()=>openForm(-1);
+if(ADMIN)$("#bar").style.display="flex";
+const selForm=new Set();let editIdx=-1;
+function drawCols(){$("#f_colors").innerHTML=Object.keys(COLORS).map(c=>`<span class="chip${selForm.has(c)?" on":""}" data-c="${c}" style="border:1px solid var(--bd);cursor:pointer"><i style="background:${COLORS[c]}"></i>${c}</span>`).join("")}
+function setCols(a){selForm.clear();a.forEach(c=>selForm.add(c));drawCols()}
+$("#f_colors").onclick=e=>{const c=e.target.closest("[data-c]");if(!c)return;const k=c.dataset.c;selForm.has(k)?selForm.delete(k):selForm.add(k);drawCols()};
+function saveWork(){try{localStorage.setItem("fx_work",JSON.stringify(D))}catch(e){}}
+function bar(){if(ADMIN)$("#bt").textContent=JSON.stringify(D)!==JSON.stringify(DATA)?"⚠ 有尚未匯出的修改（只存在這台瀏覽器，匯出貼回網站後才會公開）":"目前與網站資料相同"}
+function openForm(i){editIdx=i;const d=i>=0?D[i]:{},v=d.video||{},a=d.idle||{},b=d.atk||{};
+  const set=(k,x)=>$("#f_"+k).value=x==null?"":x;
+  set("name",d.name);set("date",d.date);set("src",d.src);set("v",v.url);set("vl",v.link);set("cut",v.cut);set("i",a.img);set("il",a.link);set("a",b.img);set("al",b.link);
+  setCols(d.colors||[]);$("#f_v").oninput();$("#pvmsg").textContent="";
+  $("#dh").textContent=i>=0?"編輯特效":"新增特效";$("#dlg").showModal()}
+$("#save").onclick=()=>{const v=id=>$("#f_"+id).value.trim();
+  if(!v("name")){alert("請填名稱");return}
+  const old=editIdx>=0?D[editIdx]:{},e={name:v("name"),date:v("date"),src:v("src"),colors:[...selForm]};
+  if(v("v"))e.video=Object.assign({},old.video,{url:v("v"),link:v("vl"),cut:+v("cut")||0});
+  else{e.idle={img:v("i"),link:v("il")};e.atk={img:v("a"),link:v("al")}}
+  editIdx>=0?D[editIdx]=e:D.unshift(e);
+  saveWork();$("#pv").pause();$("#dlg").close();refreshSrc();render();bar()};
+$("#exp").onclick=()=>{$("#out2").value="const DATA = [\n"+D.map(e=>" "+JSON.stringify(e)).join(",\n")+"\n];";$("#dlg2").showModal()};
+$("#cp2").onclick=()=>{$("#out2").select();document.execCommand("copy")};
+$("#x2").onclick=()=>$("#dlg2").close();
+$("#rst").onclick=()=>{if(confirm("放棄這台瀏覽器上所有未匯出的修改，回到網站目前的資料？")){try{localStorage.removeItem("fx_work")}catch(e){}D=JSON.parse(JSON.stringify(DATA));refreshSrc();render();bar()}};
+bar(); $("#x").onclick=()=>{$("#pv").pause();$("#dlg").close()};
+$("#pv").onerror=()=>{$("#pvmsg").textContent="⚠ 影片載入失敗：網址可能不是影片檔本身，或官方圖床不允許外部網頁引用。"};
+$("#pv").onloadedmetadata=()=>{$("#pvmsg").textContent=`✔ 載入成功，影片長度 ${$("#pv").duration.toFixed(1)} 秒`};
+$("#f_v").oninput=()=>{$("#pvmsg").textContent="";const u=$("#f_v").value.trim();$("#pv").style.display=u?"block":"none";u?$("#pv").src=u:$("#pv").removeAttribute("src");if(u)$("#pv").play().catch(()=>{})};
+$("#setcut").onclick=()=>{$("#f_cut").value=$("#pv").currentTime.toFixed(2)};
+function hsv(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;
+  if(d){h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,M?d/M:0,M]}
+function cname(h,s,v){
+  if(v<.45)return null; if(s<.12&&v>.85)return"白"; if(s<.25)return null;
+  if(h>=345||h<15)return s>.55?"紅":"粉"; if(h<38)return"橙"; if(h<50)return s>.45?"金":"黃";
+  if(h<70)return"黃"; if(h<165)return"綠"; if(h<255)return"藍"; if(h<300)return"紫"; return"粉"}
+async function detect(){
+  const v=$("#pv"),m=$("#pvmsg");
+  if(!v.duration){m.textContent="請先載入影片";return}
+  m.textContent="偵測中…";v.pause();
+  const W=64,H=64,N=12,c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d",{willReadFrequently:true}),F=[];
+  try{for(let i=0;i<N;i++){
+    v.currentTime=v.duration*(i+.5)/N;
+    await new Promise(r=>v.addEventListener("seeked",r,{once:true}));
+    x.drawImage(v,0,0,W,H);F.push(x.getImageData(0,0,W,H).data)}
+  }catch(e){m.textContent="⚠ 官方影片不允許網頁讀取畫面，請用上方「選本機影片」（先把 mp4 下載到電腦）再偵測。";return}
+  const cnt={};let tot=0;
+  for(let p=0;p<W*H;p++){const i=p*4;let ch=0,best=-1,bf=0;
+    for(let f=0;f<N;f++){const b=F[f][i]+F[f][i+1]+F[f][i+2];if(b>best){best=b;bf=f}
+      if(f)ch=Math.max(ch,Math.abs(F[f][i]-F[f-1][i])+Math.abs(F[f][i+1]-F[f-1][i+1])+Math.abs(F[f][i+2]-F[f-1][i+2]))}
+    if(ch<90)continue;
+    const n=cname(...hsv(F[bf][i],F[bf][i+1],F[bf][i+2]));if(n){cnt[n]=(cnt[n]||0)+1;tot++}}
+  const res=Object.entries(cnt).filter(([,k])=>k>=tot*.18).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]);
+  setCols(res);
+  m.textContent=res.length?`✔ 偵測到：${res.join("、")}（僅供參考，可自行修改）`:"沒偵測到明顯的顏色，請手動填寫";
+}
+$("#det").onclick=detect;
+$("#f_file").onchange=e=>{const f=e.target.files[0];if(!f)return;
+  const v=$("#pv");v.style.display="block";v.addEventListener("loadedmetadata",()=>detect(),{once:true});v.src=URL.createObjectURL(f)};
+
+render();
+</script>
+</body>
+</html>
