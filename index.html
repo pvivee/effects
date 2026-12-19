@@ -4,14 +4,23 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>遊戲特效圖鑑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<title>精靈形象變換藥水特效整理</title>
 <style>
-:root{--bg:#f5f5f7;--card:#fff;--tx:#222;--sub:#666;--bd:#ddd;--ac:#d9534f;--lk:#1a7fa3}
-@media(prefers-color-scheme:dark){:root{--bg:#16171a;--card:#202226;--tx:#eee;--sub:#9a9ea6;--bd:#34373d;--ac:#ff7b72;--lk:#6cc4e0}}
+:root{--s:1.15;--bg:#f5f5f7;--card:#fff;--tx:#222;--sub:#666;--bd:#ddd;--ac:#d9534f;--lk:#1a7fa3;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--card:#202226;--tx:#eee;--sub:#9a9ea6;--bd:#34373d;--ac:#ff7b72;--lk:#6cc4e0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16171a;--card:#202226;--tx:#eee;--sub:#9a9ea6;--bd:#34373d;--ac:#ff7b72;--lk:#6cc4e0;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Noto Sans TC",sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);font:calc(15px*var(--s))/1.5 "Huninn","jf-openhuninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--bd)}
-h1{margin:0 0 8px;font-size:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
+h1{margin:0;font-size:18px}
+.tools{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex}.seg button{border-radius:0;padding:4px 10px;margin-left:-1px}
+.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg button:last-child{border-radius:0 6px 6px 0}
+.seg .on{background:var(--ac);border-color:var(--ac);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 input,select,button,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 10px}
 #q{flex:1;min-width:160px}
@@ -22,12 +31,12 @@ button{cursor:pointer}
 main{padding:16px;max-width:1200px;margin:auto}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px}
-.card h2{margin:0;font-size:16px;color:var(--ac);text-align:center}
-.meta{text-align:center;font-size:12.5px;color:var(--sub);margin:2px 0 8px}
+.card h2{margin:0;font-size:1.07em;color:var(--ac);text-align:center}
+.meta{text-align:center;font-size:.85em;color:var(--sub);margin:2px 0 8px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.cell{text-align:center;font-size:12px}
+.cell{text-align:center;font-size:.8em}
 .cell b{display:block;color:var(--sub);font-weight:500}
-.box{aspect-ratio:1/1;background:#000;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#888;font-size:12px;cursor:pointer}
+.box{aspect-ratio:1/1;background:#000;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#888;font-size:.8em;cursor:pointer}
 .box{position:relative}
 .zm{position:absolute;right:4px;top:4px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:4px;padding:1px 7px;font-size:14px}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:50}
@@ -37,7 +46,7 @@ main{padding:16px;max-width:1200px;margin:auto}
 .cell a{color:var(--lk);text-decoration:none}
 .dots{display:flex;gap:4px;justify-content:center;margin-top:6px}
 .dots i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(128,128,128,.5)}
-#more{display:block;margin:20px auto}
+#more{height:70px;text-align:center;color:var(--sub);font-size:13px;line-height:70px}
 #count{color:var(--sub);font-size:13px}
 #bar{align-items:center}.adm{display:flex;gap:6px;justify-content:center;margin-top:8px}.adm button{font-size:12px;padding:2px 10px}
 dialog{max-width:520px;width:92%;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px}
@@ -47,7 +56,8 @@ dialog input,dialog textarea{width:100%}
 </head>
 <body>
 <header>
-  <h1>遊戲特效圖鑑 <span id="count"></span></h1>
+  <div class="top"><h1>精靈形象變換藥水特效整理 <span id="count"></span></h1>
+    <div class="tools"><span class="seg" title="字體大小"><button data-fs="s">小</button><button data-fs="m">中</button><button data-fs="l">大</button></span><button id="th" title="切換亮色／暗色"></button></div></div>
   <div class="row">
     <input id="q" type="search" placeholder="搜尋名字、出處…">
     <select id="src"><option value="">全部出處</option></select>
@@ -58,7 +68,7 @@ dialog input,dialog textarea{width:100%}
   <div class="row" id="colors"></div>
 </header>
 <div id="bar" class="row" style="display:none;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--bd);margin:0"><b>管理模式</b><span id="bt" style="font-size:13px"></span><button id="exp">匯出全部資料</button><button id="rst">放棄修改</button></div>
-<main><div id="grid"></div><button id="more">載入更多</button></main>
+<main><div id="grid"></div><div id="more"></div></main>
 
 <dialog id="dlg">
   <h3 id="dh" style="margin:0">新增特效</h3>
@@ -340,7 +350,12 @@ const DATA = [
 // ▲▲ DATA 結束
 const ADMIN=location.search.includes("admin");
 let D=JSON.parse(JSON.stringify(DATA));
-if(ADMIN){try{const t=localStorage.getItem("fx_work");if(t)D=JSON.parse(t)}catch(e){}}
+try{localStorage.removeItem("fx_work")}catch(e){}
+let stale=false;
+if(ADMIN){try{const t=JSON.parse(localStorage.getItem("fx_work2")||"null");
+  if(t){if(t.base===JSON.stringify(DATA))D=t.work;
+    else if(JSON.stringify(t.work)===t.base)localStorage.removeItem("fx_work2");
+    else{D=t.work;stale=true}}}catch(e){}}
 /* ===== 以下不用改 ===== */
 const COLORS={紅:"#e53935",橙:"#fb8c00",黃:"#fdd835",綠:"#43a047",藍:"#1e88e5",紫:"#8e24aa",粉:"#f48fb1",白:"#fafafa",黑:"#212121",金:"#d4af37",銀:"#b0b7c3",彩:"linear-gradient(135deg,#f44336,#ffeb3b,#4caf50,#2196f3,#9c27b0)"};
 const $=s=>document.querySelector(s), PAGE=24;
@@ -375,18 +390,25 @@ setInterval(()=>document.querySelectorAll("video[data-a]").forEach(v=>{
   if(v.currentTime>=b-0.03||v.currentTime<a-0.3)v.currentTime=a}),40);
 function pair(d){const v=d.video;
   return v&&v.url?vcell("待機",v,v.start||0,v.cut||0)+vcell("攻擊",v,v.cut||0,v.end||0):cell("待機",d.idle)+cell("攻擊",d.atk)}
+let rendered=0;
+function cardHTML(d){return `<div class="card"><h2>${esc(d.name)}</h2>
+    <div class="meta">${d.date?`<div>${esc(d.date)}</div>`:""}${d.src?`<div>${esc(d.src)}</div>`:""}</div>
+    <div class="pair">${pair(d)}</div>
+    ${ADMIN?`<div class="adm"><button data-e="${D.indexOf(d)}">編輯</button><button data-x="${D.indexOf(d)}">刪除</button></div>`:""}
+    <div class="dots">${(d.colors||[]).map(c=>`<i title="${c}" style="background:${COLORS[c]||"#888"}"></i>`).join("")}</div></div>`}
+function moreState(){$("#more").textContent=rendered<list.length?"載入中…":(list.length>PAGE?"— 已經到底了 —":"");mo.unobserve($("#more"));mo.observe($("#more"))}
+function loadMore(){if(rendered>=list.length)return;shown=rendered+PAGE;
+  $("#grid").insertAdjacentHTML("beforeend",list.slice(rendered,shown).map(cardHTML).join(""));
+  rendered=Math.min(shown,list.length);
+  document.querySelectorAll("video[data-a]").forEach(v=>io.observe(v));moreState()}
+const mo=new IntersectionObserver(es=>{if(es[0].isIntersecting)loadMore()},{rootMargin:"800px"});
 function render(){
   const q=$("#q").value.trim().toLowerCase(), s=$("#src").value, so=$("#sort").value;
   list=D.filter(d=>(!q||(d.name+d.src).toLowerCase().includes(q))&&(!s||d.src===s)&&(!selC.size||([...selC][$("#all").checked?"every":"some"](c=>(d.colors||[]).includes(c)))));
   list.sort((a,b)=>so==="name"?a.name.localeCompare(b.name,"zh-Hant"):so==="old"?(a.date||"").localeCompare(b.date||""):(b.date||"").localeCompare(a.date||""));
   $("#count").textContent=`（${list.length} 筆）`;
-  $("#grid").innerHTML=list.slice(0,shown).map(d=>`<div class="card"><h2>${esc(d.name)}</h2>
-    <div class="meta">${esc(d.date)}${d.date&&d.src?"　":""}${esc(d.src)}</div>
-    <div class="pair">${pair(d)}</div>
-    ${ADMIN?`<div class="adm"><button data-e="${D.indexOf(d)}">編輯</button><button data-x="${D.indexOf(d)}">刪除</button></div>`:""}
-    <div class="dots">${(d.colors||[]).map(c=>`<i title="${c}" style="background:${COLORS[c]||"#888"}"></i>`).join("")}</div></div>`).join("")
-    ||'<p style="text-align:center;color:var(--sub)">找不到符合的特效</p>';
-  $("#more").style.display=list.length>shown?"block":"none";
+  $("#grid").innerHTML=list.slice(0,shown).map(cardHTML).join("")||'<p style="text-align:center;color:var(--sub)">找不到符合的特效</p>';
+  rendered=Math.min(shown,list.length);moreState();
   document.querySelectorAll("video[data-a]").forEach(v=>io.observe(v));
 }
 $("#grid").onclick=e=>{
@@ -404,7 +426,6 @@ function openLB(b){const v=b.querySelector("video"),c=$("#lbc");
 function closeLB(){$("#lb").classList.remove("on");$("#lbc").innerHTML=""}
 $("#lb").onclick=e=>{if(e.target.id!=="lbc"&&e.target.tagName!=="VIDEO"&&e.target.tagName!=="IMG")closeLB()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLB()});
-$("#more").onclick=()=>{shown+=PAGE;render()};
 ["q","src","sort","all"].forEach(id=>$("#"+id).addEventListener("input",()=>{shown=PAGE;render()}));
 
 if(!location.search.includes("admin"))$("#add").style.display="none";
@@ -414,8 +435,8 @@ const selForm=new Set();let editIdx=-1;
 function drawCols(){$("#f_colors").innerHTML=Object.keys(COLORS).map(c=>`<span class="chip${selForm.has(c)?" on":""}" data-c="${c}" style="border:1px solid var(--bd);cursor:pointer"><i style="background:${COLORS[c]}"></i>${c}</span>`).join("")}
 function setCols(a){selForm.clear();a.forEach(c=>selForm.add(c));drawCols()}
 $("#f_colors").onclick=e=>{const c=e.target.closest("[data-c]");if(!c)return;const k=c.dataset.c;selForm.has(k)?selForm.delete(k):selForm.add(k);drawCols()};
-function saveWork(){try{localStorage.setItem("fx_work",JSON.stringify(D))}catch(e){}}
-function bar(){if(ADMIN)$("#bt").textContent=JSON.stringify(D)!==JSON.stringify(DATA)?"⚠ 有尚未匯出的修改（只存在這台瀏覽器，匯出貼回網站後才會公開）":"目前與網站資料相同"}
+function saveWork(){try{localStorage.setItem("fx_work2",JSON.stringify({base:JSON.stringify(DATA),work:D}))}catch(e){}}
+function bar(){if(ADMIN)$("#bt").textContent=stale?"⚠ 網站資料已更新，但這台瀏覽器還存著舊版的修改。要用最新網站資料請按「放棄修改」（你的修改會消失）":JSON.stringify(D)!==JSON.stringify(DATA)?"⚠ 有尚未匯出的修改（只存在這台瀏覽器，匯出貼回網站後才會公開）":"目前與網站資料相同"}
 function openForm(i){editIdx=i;const d=i>=0?D[i]:{},v=d.video||{},a=d.idle||{},b=d.atk||{};
   const set=(k,x)=>$("#f_"+k).value=x==null?"":x;
   set("name",d.name);set("date",d.date);set("src",d.src);set("v",v.url);set("vl",v.link);set("cut",v.cut);set("i",a.img);set("il",a.link);set("a",b.img);set("al",b.link);
@@ -431,7 +452,7 @@ $("#save").onclick=()=>{const v=id=>$("#f_"+id).value.trim();
 $("#exp").onclick=()=>{$("#out2").value="const DATA = [\n"+D.map(e=>" "+JSON.stringify(e)).join(",\n")+"\n];";$("#dlg2").showModal()};
 $("#cp2").onclick=()=>{$("#out2").select();document.execCommand("copy")};
 $("#x2").onclick=()=>$("#dlg2").close();
-$("#rst").onclick=()=>{if(confirm("放棄這台瀏覽器上所有未匯出的修改，回到網站目前的資料？")){try{localStorage.removeItem("fx_work")}catch(e){}D=JSON.parse(JSON.stringify(DATA));refreshSrc();render();bar()}};
+$("#rst").onclick=()=>{if(confirm("放棄這台瀏覽器上所有未匯出的修改，回到網站目前的資料？")){try{localStorage.removeItem("fx_work2")}catch(e){}stale=false;D=JSON.parse(JSON.stringify(DATA));refreshSrc();render();bar()}};
 bar(); $("#x").onclick=()=>{$("#pv").pause();$("#dlg").close()};
 $("#pv").onerror=()=>{$("#pvmsg").textContent="⚠ 影片載入失敗：網址可能不是影片檔本身，或官方圖床不允許外部網頁引用。"};
 $("#pv").onloadedmetadata=()=>{$("#pvmsg").textContent=`✔ 載入成功，影片長度 ${$("#pv").duration.toFixed(1)} 秒`};
@@ -468,6 +489,14 @@ $("#det").onclick=detect;
 $("#f_file").onchange=e=>{const f=e.target.files[0];if(!f)return;
   const v=$("#pv");v.style.display="block";v.addEventListener("loadedmetadata",()=>detect(),{once:true});v.src=URL.createObjectURL(f)};
 
+const SZ={s:1,m:1.15,l:1.3},root=document.documentElement;
+const getP=k=>{try{return localStorage.getItem(k)}catch(e){return null}},setP=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function setFs(k){if(!SZ[k])k="m";root.style.setProperty("--s",SZ[k]);document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.fs===k));setP("fx_fs",k)}
+function setTh(t){root.dataset.theme=t;$("#th").textContent=t==="dark"?"☀ 亮色":"🌙 暗色";setP("fx_th",t)}
+document.querySelector(".seg").onclick=e=>{const b=e.target.closest("[data-fs]");if(b)setFs(b.dataset.fs)};
+$("#th").onclick=()=>setTh(root.dataset.theme==="dark"?"light":"dark");
+setFs(getP("fx_fs")||"m");
+setTh(getP("fx_th")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
 render();
 </script>
 </body>
