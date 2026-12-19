@@ -52,7 +52,6 @@ dialog input,dialog textarea{width:100%}
     <input id="q" type="search" placeholder="搜尋名字、出處…">
     <select id="src"><option value="">全部出處</option></select>
     <select id="sort"><option value="new">日期新→舊</option><option value="old">日期舊→新</option><option value="name">名稱</option></select>
-    <label><input id="lazy" type="checkbox" checked> 點擊才載入 gif（mp4 看到才自動播放）</label>
     <label title="勾選：特效須同時包含所選的每個顏色"><input id="all" type="checkbox"> 顏色須全部符合</label>
     <button id="add">＋ 新增特效</button>
   </div>
@@ -130,11 +129,8 @@ Object.keys(COLORS).forEach(c=>{
 
 function cell(label,o){
   o=o||{};
-  const inner=o.img
-    ? ($("#lazy").checked ? (o.poster?`<img loading="lazy" src="${esc(o.poster)}" data-gif="${esc(o.img)}">`:`▶ 點擊播放`)
-                          : `<img loading="lazy" src="${esc(o.img)}">`)
-    : "尚未放圖";
-  return `<div class="cell"><b>${label}</b><div class="box" data-gif="${esc(o.img)}" data-full="${esc(o.img)}">${inner}${o.img?`<button class="zm" title="放大">⛶</button>`:""}</div>`+
+  const inner=o.img?`<img loading="lazy" decoding="async" src="${esc(o.img)}">`:"尚未放圖";
+  return `<div class="cell"><b>${label}</b><div class="box" data-full="${esc(o.img)}">${inner}${o.img?`<button class="zm" title="放大">⛶</button>`:""}</div>`+
          (o.link?`<a href="${esc(o.link)}" target="_blank" rel="noopener">圖源</a>`:"")+`</div>`;
 }
 function vcell(label,v,a,b){
@@ -168,10 +164,7 @@ $("#grid").onclick=e=>{
   if(be)return openForm(+be.dataset.e);
   if(bx){const i=+bx.dataset.x;if(confirm(`確定刪除「${D[i].name}」？`)){D.splice(i,1);saveWork();refreshSrc();render();bar()}return}
   const b=e.target.closest(".box");if(!b)return;
-  if(e.target.closest(".zm")||b.querySelector("video"))return openLB(b);
-  if(b.dataset.gif){b.innerHTML=`<img src="${b.dataset.gif}">${ZMB}`;b.dataset.gif="";return}
-  if(b.dataset.full)openLB(b)};
-const ZMB='<button class="zm" title="放大">⛶</button>';
+  openLB(b)};
 function openLB(b){const v=b.querySelector("video"),c=$("#lbc");
   if(v){c.innerHTML=`<video muted playsinline autoplay data-a="${v.dataset.a}" data-b="${v.dataset.b}" src="${v.src||v.dataset.src}"></video>`;
     const x=c.firstChild;x.addEventListener("loadedmetadata",()=>{x.currentTime=+x.dataset.a;x.play().catch(()=>{})})}
@@ -182,7 +175,7 @@ function closeLB(){$("#lb").classList.remove("on");$("#lbc").innerHTML=""}
 $("#lb").onclick=e=>{if(e.target.id!=="lbc"&&e.target.tagName!=="VIDEO"&&e.target.tagName!=="IMG")closeLB()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLB()});
 $("#more").onclick=()=>{shown+=PAGE;render()};
-["q","src","sort","lazy","all"].forEach(id=>$("#"+id).addEventListener("input",()=>{shown=PAGE;render()}));
+["q","src","sort","all"].forEach(id=>$("#"+id).addEventListener("input",()=>{shown=PAGE;render()}));
 
 if(!location.search.includes("admin"))$("#add").style.display="none";
 $("#add").onclick=()=>openForm(-1);
