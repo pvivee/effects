@@ -9,77 +9,109 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <title>精靈形象變換藥水特效整理</title>
 <style>
-:root{--s:1.15;--bg:#f5f5f7;--card:#fff;--tx:#222;--sub:#666;--bd:#ddd;--ac:#d9534f;--lk:#1a7fa3;color-scheme:light}
+:root{--s:1.15;--cw:240px;--bg:#f5f5f7;--card:#fff;--tx:#222;--sub:#666;--bd:#ddd;--ac:#d9534f;--lk:#1a7fa3;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--card:#202226;--tx:#eee;--sub:#9a9ea6;--bd:#34373d;--ac:#ff7b72;--lk:#6cc4e0;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#16171a;--card:#202226;--tx:#eee;--sub:#9a9ea6;--bd:#34373d;--ac:#ff7b72;--lk:#6cc4e0;color-scheme:dark}
+:root[data-sz="s"]{--cw:175px}:root[data-sz="l"]{--cw:340px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:calc(15px*var(--s))/1.5 "Huninn","jf-openhuninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--bd)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 16px;border-bottom:1px solid var(--bd)}
+@media(max-width:700px){header{position:static}}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
 h1{margin:0;font-size:18px}
-.tools{display:flex;gap:8px;align-items:center}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .seg{display:inline-flex}.seg button{border-radius:0;padding:4px 10px;margin-left:-1px}
 .seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg button:last-child{border-radius:0 6px 6px 0}
 .seg .on{background:var(--ac);border-color:var(--ac);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-input,select,button,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 10px}
-#q{flex:1;min-width:160px}
-button{cursor:pointer}
-.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:13px}
+input,select,button,textarea{font:inherit;font-size:14px;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:5px 10px}
+#q{flex:1;min-width:180px}
+button{cursor:pointer}button.on{border-color:var(--ac);color:var(--ac)}
+label{font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:13px;border:1px solid var(--bd);cursor:pointer;user-select:none}
 .chip i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(128,128,128,.5);display:inline-block}
+.chip small{color:var(--sub);font-size:11px}
 .chip.on{outline:2px solid var(--ac)}
-main{padding:16px;max-width:1200px;margin:auto}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px}
-.card h2{margin:0;font-size:1.07em;color:var(--ac);text-align:center}
-.meta{text-align:center;font-size:.85em;color:var(--sub);margin:2px 0 8px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+main{padding:14px 16px;max-width:1400px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw),1fr));gap:12px}
+.grp{margin-bottom:22px}
+.gh{display:flex;flex-direction:column;gap:0;margin:0 0 8px;padding-left:10px;border-left:4px solid var(--ac)}
+.gd{font-size:.8em;color:var(--sub)}.gs{font-weight:700}
+.card{position:relative;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.card h2{margin:0 24px;font-size:1.02em;color:var(--ac);text-align:center;line-height:1.3}
+.bd{display:inline-block;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--ac);color:#fff;font-size:.65em;vertical-align:middle}
+.fv{position:absolute;right:6px;top:6px;border:0;background:none;padding:0 4px;font-size:1.15em;color:var(--sub);line-height:1}
+.fv.on{color:#e0245e}
+.meta{text-align:center;font-size:.85em;color:var(--sub);margin:2px 0 6px}
+.tr{text-align:center;font-size:.78em;color:var(--sub);margin-top:2px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .cell{text-align:center;font-size:.8em}
 .cell b{display:block;color:var(--sub);font-weight:500}
-.box{aspect-ratio:1/1;background:#000;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#888;font-size:.8em;cursor:pointer}
-.box{position:relative}
+.box{position:relative;aspect-ratio:1/1;background:#000;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#888;font-size:.8em;cursor:pointer}
+.box img{width:100%;height:100%;object-fit:contain}
 .zm{position:absolute;right:4px;top:4px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:4px;padding:1px 7px;font-size:14px}
+.cell a{color:var(--lk);text-decoration:none}
+.dots{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.dots i{width:13px;height:13px;border-radius:50%;border:1px solid rgba(128,128,128,.5)}
+.qcw{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px}
+.qc{width:18px;height:18px;border-radius:50%;border:1px solid rgba(128,128,128,.6);cursor:pointer;opacity:.35}
+.qc.on{opacity:1;outline:2px solid var(--ac);outline-offset:1px}
+.adm{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}.adm button{font-size:12px;padding:2px 10px}
+#bar{align-items:center}
+#note{margin:0 0 10px;color:var(--sub);font-size:.9em}
+#more{height:70px;text-align:center;color:var(--sub);font-size:13px;line-height:70px}
+#count{color:var(--sub);font-size:13px;font-weight:400}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:50}
 #lb.on{display:flex}#lb video,#lb img{max-width:96vw;max-height:92vh;background:#000;border-radius:6px}
 #lbx{position:absolute;right:14px;top:8px;font-size:28px;color:#fff;background:none;border:0;cursor:pointer}
-.box img{width:100%;height:100%;object-fit:contain}
-.cell a{color:var(--lk);text-decoration:none}
-.dots{display:flex;gap:4px;justify-content:center;margin-top:6px}
-.dots i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(128,128,128,.5)}
-#more{height:70px;text-align:center;color:var(--sub);font-size:13px;line-height:70px}
-#count{color:var(--sub);font-size:13px}
-#bar{align-items:center}.adm{display:flex;gap:6px;justify-content:center;margin-top:8px}.adm button{font-size:12px;padding:2px 10px}
-dialog{max-width:520px;width:92%;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px}
+dialog{max-width:540px;width:92%;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px}
 dialog label{display:block;margin:6px 0 2px;font-size:13px;color:var(--sub)}
-dialog input,dialog textarea{width:100%}
+dialog input,dialog textarea{width:100%}dialog input[type=checkbox]{width:auto}
+details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
 </style>
 </head>
 <body>
 <header>
   <div class="top"><h1>精靈形象變換藥水特效整理 <span id="count"></span></h1>
-    <div class="tools"><span class="seg" title="字體大小"><button data-fs="s">小</button><button data-fs="m">中</button><button data-fs="l">大</button></span><button id="th" title="切換亮色／暗色"></button></div></div>
+    <div class="tools">
+      <span class="seg" id="szSeg" title="版面大小"><button data-sz="s">緊湊</button><button data-sz="m">標準</button><button data-sz="l">大圖</button></span>
+      <span class="seg" id="fsSeg" title="文字大小"><button data-fs="s">小</button><button data-fs="m">中</button><button data-fs="l">大</button></span>
+      <button id="th" title="切換亮色／暗色"></button>
+    </div></div>
   <div class="row">
-    <input id="q" type="search" placeholder="搜尋名字、出處…">
+    <input id="q" type="search" placeholder="搜尋名字、出處、各國譯名…">
     <select id="src"><option value="">全部出處</option></select>
     <select id="sort"><option value="new">日期新→舊</option><option value="old">日期舊→新</option><option value="name">名稱</option></select>
+    <select id="twf"><option value="tw">台灣已推出</option><option value="all">全部（含尚未推出）</option><option value="no">只看尚未推出</option></select>
+    <select id="trl"><option value="">譯名：不顯示</option><option value="cn">譯名：中國</option><option value="jp">譯名：日本</option><option value="kr">譯名：韓國</option><option value="en">譯名：美國</option></select>
+  </div>
+  <div class="row">
+    <label><input id="grp" type="checkbox" checked> 依出處分組</label>
     <label title="勾選：特效須同時包含所選的每個顏色"><input id="all" type="checkbox"> 顏色須全部符合</label>
-    <button id="add">＋ 新增特效</button>
+    <button id="favb">♡ 只看收藏</button>
+    <button id="cpl">🔗 複製連結</button>
+    <button id="add" style="display:none">＋ 新增特效</button>
+    <button id="imp" style="display:none">匯入譯名</button>
   </div>
   <div class="row" id="colors"></div>
 </header>
 <div id="bar" class="row" style="display:none;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--bd);margin:0"><b>管理模式</b><span id="bt" style="font-size:13px"></span><button id="exp">匯出全部資料</button><button id="rst">放棄修改</button></div>
-<main><div id="grid"></div><div id="more"></div></main>
+<main><div id="note"></div><div id="grid"></div><div id="more"></div></main>
 
 <dialog id="dlg">
   <h3 id="dh" style="margin:0">新增特效</h3>
-  <label>名稱</label><input id="f_name">
+  <label>名稱（尚未推出的特效，請填韓文＞日文＞英文＞中文的名稱）</label><input id="f_name">
+  <label><input id="f_tw" type="checkbox"> 尚未在台灣推出</label>
   <label>日期（例 2026/10/01）</label><input id="f_date">
   <label>出處（轉蛋／活動／通行證…）</label><input id="f_src" list="srcs"><datalist id="srcs"></datalist>
   <label>顏色（可複選，點一下選取／取消）</label><div id="f_colors" class="row" style="margin:0"></div>
+  <details><summary>各國譯名（選填）</summary>
+    <label>中國</label><input id="f_tcn"><label>日本</label><input id="f_tjp"><label>韓國</label><input id="f_tkr"><label>美國</label><input id="f_ten">
+  </details>
   <label>官方 mp4 網址（待機＋攻擊同一支）／ 圖源連結</label><input id="f_v" placeholder="mp4 網址"><input id="f_vl" placeholder="圖源連結" style="margin-top:4px">
   <video id="pv" controls muted loop style="width:100%;margin-top:6px;display:none;background:#000"></video>
-  <div id="pvmsg" style="font-size:13px;color:var(--ac);margin-top:4px"></div>
   <div class="row"><button id="det" type="button">自動偵測顏色</button><label style="margin:0">或選本機影片：<input id="f_file" type="file" accept="video/*" style="width:auto;border:0;padding:0"></label></div>
+  <div id="pvmsg" style="font-size:13px;color:var(--ac);margin-top:4px"></div>
   <div class="row"><span>切點 <input id="f_cut" type="number" step="0.01" style="width:90px"> 秒</span><button id="setcut" type="button">用目前播放位置當切點</button></div>
   <label>——或：gif／已分開的圖——</label>
   <label>待機圖網址 ／ 圖源連結</label><input id="f_i" placeholder="圖片網址"><input id="f_il" placeholder="圖源連結" style="margin-top:4px">
@@ -88,372 +120,214 @@ dialog input,dialog textarea{width:100%}
 </dialog>
 <dialog id="dlg2">
   <h3 style="margin:0">匯出全部資料</h3>
-  <p style="font-size:13px;color:var(--sub)">按「複製」，到 GitHub 編輯 index.html，把「▼▼ DATA 開始」與「▲▲ DATA 結束」兩行<b>中間</b>的內容整段換成這個，再 Commit。</p>
+  <p style="font-size:13px;color:var(--sub)">按「複製」，到 GitHub 編輯 <b>data.js</b>，全選後貼上，再 Commit。</p>
   <textarea id="out2" rows="10" readonly></textarea>
   <div class="row"><button id="cp2">複製</button><button id="x2">關閉</button></div>
 </dialog>
-
+<dialog id="dlg3">
+  <h3 style="margin:0">匯入各國譯名</h3>
+  <p style="font-size:13px;color:var(--sub)">在試算表選取資料（含標題列也可以），欄位順序：新瑪奇（台灣）、洛奇（中國）、마비노기（韓）、マビノギ（日）、Mabinogi（美）。複製後貼在下面。台灣欄是空白的列，會建立成「尚未推出」的特效。</p>
+  <textarea id="impt" rows="8" placeholder="在這裡貼上"></textarea>
+  <div id="impr" style="font-size:13px;margin-top:6px;white-space:pre-wrap"></div>
+  <div class="row"><button id="impgo">匯入</button><button id="impx">關閉</button></div>
+</dialog>
 <div id="lb"><button id="lbx" title="關閉">✕</button><div id="lbc"></div></div>
+
+<script>document.write('<script src="data.js?t='+Math.floor(Date.now()/60000)+'"><\/script>')</script>
 <script>
-/* ===== 資料區：每筆特效一個 {} ，到網址加 ?admin 的管理模式新增／編輯，再匯出貼回這裡 =====
- 【官方 mp4（待機+攻擊同一支）】video:{url:"mp4網址",link:"圖源連結",cut:4.2}
-   cut = 待機結束／攻擊開始的秒數；選填：start(待機起點,預設0)、end(攻擊終點,預設到影片結尾)
- 【gif 或已分開的圖】idle:{img,link}、atk:{img,link}
- idle = 待機特效，atk = 攻擊特效；img = 圖片網址(Meee)，link = 圖源連結，poster = 靜態縮圖(選填，載入最快)
- colors 可用：紅 橙 黃 綠 藍 紫 粉 白 黑 金 銀 彩  */
-// ▼▼ DATA 開始
-const DATA = [
- {"name":"月光星芒","date":"2026/11/26","src":"霜雪白兔箱子","colors":["銀","白"],"idle":{"img":"https://i.meee.com.tw/KboHKqc.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"},"atk":{"img":"https://i.meee.com.tw/WFxoWFk.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"}},
- {"name":"暮光星芒","date":"2026/11/26","src":"霜雪白兔箱子","colors":["紫"],"idle":{"img":"https://i.meee.com.tw/rrROShn.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"},"atk":{"img":"https://i.meee.com.tw/Sc18Qfe.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"}},
- {"name":"極光星芒","date":"2026/11/26","src":"霜雪白兔箱子","colors":["藍","綠"],"idle":{"img":"https://i.meee.com.tw/7HHGFQ7.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"},"atk":{"img":"https://i.meee.com.tw/pMi2rl4.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"}},
- {"name":"純淨玻璃","date":"2026/11/26","src":"霜雪白兔箱子","colors":["白","銀"],"idle":{"img":"https://i.meee.com.tw/qE6gONn.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"},"atk":{"img":"https://i.meee.com.tw/u2RH0a4.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"}},
- {"name":"玫瑰玻璃","date":"2026/11/26","src":"霜雪白兔箱子","colors":["粉","紅"],"idle":{"img":"https://i.meee.com.tw/MoZJYHo.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"},"atk":{"img":"https://i.meee.com.tw/ACTFbr8.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"}},
- {"name":"極光玻璃","date":"2026/11/26","src":"霜雪白兔箱子","colors":["藍","紫"],"idle":{"img":"https://i.meee.com.tw/wQaaa3u.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"},"atk":{"img":"https://i.meee.com.tw/tSMqZJ7.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"}},
- {"name":"黃金水晶鈴","date":"2026/11/26","src":"霜雪白兔箱子","colors":["金","黃"],"idle":{"img":"https://i.meee.com.tw/b97KP9U.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"},"atk":{"img":"https://i.meee.com.tw/Xli009f.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"}},
- {"name":"白銀水晶鈴","date":"2026/11/26","src":"霜雪白兔箱子","colors":["白","銀"],"idle":{"img":"https://i.meee.com.tw/vhN4Q5C.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"},"atk":{"img":"https://i.meee.com.tw/DI0DFs8.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"}},
- {"name":"極光水晶鈴","date":"2026/11/26","src":"霜雪白兔箱子","colors":["紫","藍","白"],"idle":{"img":"https://i.meee.com.tw/soanY56.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"},"atk":{"img":"https://i.meee.com.tw/99rErEs.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=43821100FB624E74E476A1C12087C465.4525"}},
- {"name":"赤紅水墨畫","date":"2026/10/01","src":"海東古韻箱子","colors":["紅"],"idle":{"img":"https://i.meee.com.tw/USC4PDa.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=D3953D825E3A9F3A1DA410D5FFB7AC8D.3496"},"atk":{"img":"https://i.meee.com.tw/zZW0dlI.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=D3953D825E3A9F3A1DA410D5FFB7AC8D.3496"}},
- {"name":"雪白水墨畫","date":"2026/10/01","src":"海東古韻箱子","colors":["白"],"idle":{"img":"https://i.meee.com.tw/5XMjEh5.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=D3953D825E3A9F3A1DA410D5FFB7AC8D.3496"},"atk":{"img":"https://i.meee.com.tw/O8OC4UW.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=D3953D825E3A9F3A1DA410D5FFB7AC8D.3496"}},
- {"name":"湛藍水墨畫","date":"2026/10/01","src":"海東古韻箱子","colors":["藍"],"idle":{"img":"https://i.meee.com.tw/HNeapF0.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=D3953D825E3A9F3A1DA410D5FFB7AC8D.3496"},"atk":{"img":"https://i.meee.com.tw/OEgujSH.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=D3953D825E3A9F3A1DA410D5FFB7AC8D.3496"}},
- {"name":"紫鳶水墨畫","date":"2026/10/01","src":"海東古韻箱子","colors":["紫"],"idle":{"img":"https://i.meee.com.tw/yDdvxLK.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=D3953D825E3A9F3A1DA410D5FFB7AC8D.3496"},"atk":{"img":"https://i.meee.com.tw/AlyD9Vj.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=D3953D825E3A9F3A1DA410D5FFB7AC8D.3496"}},
- {"name":"墨黑水墨畫","date":"2026/10/01","src":"海東古韻箱子","colors":["黑"],"idle":{"img":"https://i.meee.com.tw/2mgXiHk.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=D3953D825E3A9F3A1DA410D5FFB7AC8D.3496"},"atk":{"img":"https://i.meee.com.tw/tPzG5vc.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=D3953D825E3A9F3A1DA410D5FFB7AC8D.3496"}},
- {"name":"鎏金水墨畫","date":"2026/10/01","src":"海東古韻箱子","colors":["金","黃"],"idle":{"img":"https://i.meee.com.tw/gHcgqcD.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=D3953D825E3A9F3A1DA410D5FFB7AC8D.3496"},"atk":{"img":"https://i.meee.com.tw/eU3uAp6.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=D3953D825E3A9F3A1DA410D5FFB7AC8D.3496"}},
- {"name":"聖盾守衛","date":"2026/09/17","src":"潘的出席簽到板-伊歐拉","colors":["黃","金","橙"],"idle":{"img":"https://i.meee.com.tw/objz87c.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C84CDA14E26AC8B9C4381084E3C4369C.3486"},"atk":{"img":"https://i.meee.com.tw/25P1ivt.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C84CDA14E26AC8B9C4381084E3C4369C.3486"}},
- {"name":"爆裂棉花糖","date":"2026/09/03","src":"愛爾琳通行證S3","colors":["粉","白"],"idle":{"img":"https://i.meee.com.tw/HPjqBVp.gif","link":"https://tw-event.beanfun.com/Mabinogi/EventAD/EventAD.aspx?EventADID=19061"},"atk":{"img":"https://i.meee.com.tw/6iP64vY.gif","link":"https://tw-event.beanfun.com/Mabinogi/EventAD/EventAD.aspx?EventADID=19061"}},
- {"name":"寶石派對","date":"2026/08/20","src":"貿易賽季 - 秋收第一季","colors":["彩"],"idle":{"img":"https://i.meee.com.tw/SlU2EFD.gif","link":"https://tw-event.beanfun.com/Mabinogi/EventAD/EventAD.aspx?EventADID=19037"},"atk":{"img":"https://i.meee.com.tw/77Wg4lu.gif","link":"https://cafe.naver.com/f-e/cafes/11029649/articles/910011"}},
- {"name":"金豬","date":"2026/08/20","src":"貿易賽季 - 秋收第一季","colors":["金","黃","橙"],"idle":{"img":"https://i.meee.com.tw/tO79TTI.gif","link":"https://tw-event.beanfun.com/Mabinogi/EventAD/EventAD.aspx?EventADID=19037"},"atk":{"img":"https://i.meee.com.tw/zttbArM.gif","link":"https://x.com/mmohaz_/status/2003555321927930159/video/3"}},
- {"name":"星光","date":"2026/06/18","src":"2026 Fever Season活動","colors":["綠"],"idle":{"img":"https://i.meee.com.tw/k09ftJx.gif","link":"https://mabinogi.nexon.co.jp/notice/eventBoardContent.asp?ix=10872"},"atk":{"img":"https://i.meee.com.tw/HApn0cB.gif","link":"https://mabinogi.nexon.co.jp/notice/eventBoardContent.asp?ix=10872"}},
- {"name":"勾針工藝","date":"2026/06/18","src":"2026 Fever Season活動","colors":["彩"],"idle":{"img":"https://i.meee.com.tw/0ycxOTk.gif","link":"https://mabinogi.nexon.co.jp/notice/eventBoardContent.asp?ix=10872"},"atk":{"img":"https://i.meee.com.tw/SzO1t4W.gif","link":"https://mabinogi.nexon.co.jp/notice/eventBoardContent.asp?ix=10872"}},
- {"name":"主修書籍","date":"2026/06/04","src":"米列希安培訓活動","colors":["彩","黃","金","橙"],"idle":{"img":"https://i.meee.com.tw/DPp1UZ5.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD083C87C5EB01A08BB1A77F700C961C.3426"},"atk":{"img":"https://i.meee.com.tw/pw6C8H4.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD083C87C5EB01A08BB1A77F700C961C.3426"}},
- {"name":"新生的展翅","date":"2026/06/04","src":"米列希安培訓活動","colors":["紫"],"idle":{"img":"https://i.meee.com.tw/L7ufRWV.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD083C87C5EB01A08BB1A77F700C961C.3426"},"atk":{"img":"https://i.meee.com.tw/qn1Dtt2.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD083C87C5EB01A08BB1A77F700C961C.3426"}},
- {"name":"冷酷春風","date":"2026/05/21","src":"春之報曉者箱子","colors":["黑"],"idle":{"img":"https://i.meee.com.tw/WHW0Ft3.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"},"atk":{"img":"https://i.meee.com.tw/GBrErJy.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"}},
- {"name":"沉穩春風","date":"2026/05/21","src":"春之報曉者箱子","colors":["綠"],"idle":{"img":"https://i.meee.com.tw/gihvuKq.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"},"atk":{"img":"https://i.meee.com.tw/2FHXNsz.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"}},
- {"name":"清雅春風","date":"2026/05/21","src":"春之報曉者箱子","colors":["藍"],"idle":{"img":"https://i.meee.com.tw/DL3kk4g.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"},"atk":{"img":"https://i.meee.com.tw/bkS5K9W.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"}},
- {"name":"單純春風","date":"2026/05/21","src":"春之報曉者箱子","colors":["白","銀"],"idle":{"img":"https://i.meee.com.tw/eHUEGyf.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"},"atk":{"img":"https://i.meee.com.tw/uSeDp3S.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"}},
- {"name":"華麗春風","date":"2026/05/21","src":"春之報曉者箱子","colors":["粉"],"idle":{"img":"https://i.meee.com.tw/KBkXUeY.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"},"atk":{"img":"https://i.meee.com.tw/SmtkUDd.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"}},
- {"name":"清新春風","date":"2026/05/21","src":"春之報曉者箱子","colors":["綠"],"idle":{"img":"https://i.meee.com.tw/0AgGGK8.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"},"atk":{"img":"https://i.meee.com.tw/HQNdhr3.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"}},
- {"name":"溫暖春風","date":"2026/05/21","src":"春之報曉者箱子","colors":["黃","橙","金"],"idle":{"img":"https://i.meee.com.tw/d1FLfU2.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"},"atk":{"img":"https://i.meee.com.tw/CyFBqoE.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"}},
- {"name":"熱情春風","date":"2026/05/21","src":"春之報曉者箱子","colors":["紅"],"idle":{"img":"https://i.meee.com.tw/Xk85lyu.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"},"atk":{"img":"https://i.meee.com.tw/532C71v.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"}},
- {"name":"優雅春風","date":"2026/05/21","src":"春之報曉者箱子","colors":["紫"],"idle":{"img":"https://i.meee.com.tw/Pgv6ttn.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"},"atk":{"img":"https://i.meee.com.tw/JKKiSwj.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=DC443D2DE816F0BD30BF454DDAAE3546.3420"}},
- {"name":"魔法墨水","date":"2026/05/21","src":"新瑪奇21周年活動","colors":["彩"],"idle":{"img":"https://i.meee.com.tw/juapBDG.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=8944D1F904B7D6724882854B60A1DFA3.3419"},"atk":{"img":"https://i.meee.com.tw/gRa3zzf.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=8944D1F904B7D6724882854B60A1DFA3.3419"}},
- {"name":"紙蝴蝶","date":"2026/05/21","src":"新瑪奇21周年活動","colors":["金","黃","橙"],"idle":{"img":"https://i.meee.com.tw/ElKYjrU.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=8944D1F904B7D6724882854B60A1DFA3.3419"},"atk":{"img":"https://i.meee.com.tw/PC9m6r9.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=8944D1F904B7D6724882854B60A1DFA3.3419"}},
- {"name":"妄執雷霆萬鈞","date":"2026/03/26","src":"命運華爾滋箱子","colors":["紅","黑"],"idle":{"img":"https://i.meee.com.tw/Kz6qNJy.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=633B10D891B1C32454775C170C912C6F.3385"},"atk":{"img":"https://i.meee.com.tw/RBaIo9B.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=633B10D891B1C32454775C170C912C6F.3385"}},
- {"name":"邪惡天使雷霆萬鈞","date":"2026/03/26","src":"命運華爾滋箱子","colors":["黑","白"],"idle":{"img":"https://i.meee.com.tw/6hKoByM.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=633B10D891B1C32454775C170C912C6F.3385"},"atk":{"img":"https://i.meee.com.tw/deGFwpl.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=633B10D891B1C32454775C170C912C6F.3385"}},
- {"name":"卡薇娜的能力","date":"2026/02/26","src":"潘的簽到板","colors":["彩"],"idle":{"img":"https://i.meee.com.tw/rFFxvwu.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=22CFC5C404A736C5F975840605556551.3358"},"atk":{"img":"https://i.meee.com.tw/mfbPpkU.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=22CFC5C404A736C5F975840605556551.3358"}},
- {"name":"祝福的稜鏡光輝","date":"2026/02/12","src":"聖光榮耀箱子","colors":["黃","橙","金"],"idle":{"img":"https://i.meee.com.tw/wcRsBJ6.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C46046E3477853F8DBCEB7AE967BA2AB.3362"},"atk":{"img":"https://i.meee.com.tw/ri4m05B.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C46046E3477853F8DBCEB7AE967BA2AB.3362"}},
- {"name":"單純的稜鏡光輝","date":"2026/02/12","src":"聖光榮耀箱子","colors":["彩","白","銀"],"idle":{"img":"https://i.meee.com.tw/BiyCGc3.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C46046E3477853F8DBCEB7AE967BA2AB.3362"},"atk":{"img":"https://i.meee.com.tw/V5CVUOp.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C46046E3477853F8DBCEB7AE967BA2AB.3362"}},
- {"name":"稜鏡光輝","date":"2026/02/12","src":"聖光榮耀箱子","colors":["彩","白","銀"],"idle":{"img":"https://i.meee.com.tw/yQIuc8Q.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C46046E3477853F8DBCEB7AE967BA2AB.3362"},"atk":{"img":"https://i.meee.com.tw/Mbp4CAr.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C46046E3477853F8DBCEB7AE967BA2AB.3362"}},
- {"name":"祝福的神聖火花","date":"2026/02/12","src":"聖光榮耀箱子","colors":["橙","黃","金"],"idle":{"img":"https://i.meee.com.tw/DMnuKPE.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C46046E3477853F8DBCEB7AE967BA2AB.3362"},"atk":{"img":"https://i.meee.com.tw/7WAFjLa.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C46046E3477853F8DBCEB7AE967BA2AB.3362"}},
- {"name":"單純的神聖火花","date":"2026/02/12","src":"聖光榮耀箱子","colors":["白","銀"],"idle":{"img":"https://i.meee.com.tw/wyK0u3L.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C46046E3477853F8DBCEB7AE967BA2AB.3362"},"atk":{"img":"https://i.meee.com.tw/4bQnFOn.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C46046E3477853F8DBCEB7AE967BA2AB.3362"}},
- {"name":"神聖火花","date":"2026/02/12","src":"聖光榮耀箱子","colors":["彩"],"idle":{"img":"https://i.meee.com.tw/G51EXEV.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C46046E3477853F8DBCEB7AE967BA2AB.3362"},"atk":{"img":"https://i.meee.com.tw/4zelhSQ.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C46046E3477853F8DBCEB7AE967BA2AB.3362"}},
- {"name":"純潔的舒適心靈","date":"2026/01/22","src":"針織休閒箱子","colors":["白","銀"],"idle":{"img":"https://i.meee.com.tw/eTSfYCr.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=125E2069BBA2CA1EAB0A18A209191286.3341"},"atk":{"img":"https://i.meee.com.tw/nsAT421.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=125E2069BBA2CA1EAB0A18A209191286.3341"}},
- {"name":"清爽的舒適心靈","date":"2026/01/22","src":"針織休閒箱子","colors":["藍"],"idle":{"img":"https://i.meee.com.tw/VtLyiJ5.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=125E2069BBA2CA1EAB0A18A209191286.3341"},"atk":{"img":"https://i.meee.com.tw/eEMA2IR.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=125E2069BBA2CA1EAB0A18A209191286.3341"}},
- {"name":"溫暖的舒適心靈","date":"2026/01/22","src":"針織休閒箱子","colors":["粉"],"idle":{"img":"https://i.meee.com.tw/IsaIFPM.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=125E2069BBA2CA1EAB0A18A209191286.3341"},"atk":{"img":"https://i.meee.com.tw/UA2LTKu.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=125E2069BBA2CA1EAB0A18A209191286.3341"}},
- {"name":"破碎","date":"2025/12/18","src":"武器強化活動：佛格斯兇猛武器活動 / 精緻防具發放活動","colors":["白","銀"],"idle":{"img":"https://i.meee.com.tw/gMa5YpO.gif","link":"https://mabinogi-event.beanfun.com/EventAD/EventAD?EventADID=15910"},"atk":{"img":"https://i.meee.com.tw/eziMwYE.gif","link":"https://mabinogi-event.beanfun.com/EventAD/EventAD?EventADID=15910"}},
- {"name":"超新星","date":"2025/12/18","src":"武器強化活動：佛格斯兇猛武器活動 / 精緻防具發放活動","colors":["彩","橙","紅","藍"],"idle":{"img":"https://i.meee.com.tw/uCz1UEk.gif","link":"https://mabinogi-event.beanfun.com/EventAD/EventAD?EventADID=15910"},"atk":{"img":"https://i.meee.com.tw/e0RtmWM.gif","link":"https://mabinogi-event.beanfun.com/EventAD/EventAD?EventADID=15910"}},
- {"name":"聖雷破擊者","date":"2025/12/18","src":"雪境妖精箱子","colors":["銀","白"],"idle":{"img":"https://i.meee.com.tw/zcnj2Zx.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"},"atk":{"img":"https://i.meee.com.tw/auRaB8p.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"}},
- {"name":"瘋狂兔子聖光","date":"2025/12/18","src":"雪境妖精箱子","colors":["黑"],"idle":{"img":"https://i.meee.com.tw/UXVTY2g.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"},"atk":{"img":"https://i.meee.com.tw/jJVRzwN.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"}},
- {"name":"爆裂術聖光","date":"2025/12/18","src":"雪境妖精箱子","colors":["黃","橙","金"],"idle":{"img":"https://i.meee.com.tw/SVqafic.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"},"atk":{"img":"https://i.meee.com.tw/tpjlh15.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"}},
- {"name":"純白優雅蝴蝶","date":"2025/12/18","src":"雪境妖精箱子","colors":["白","銀"],"idle":{"img":"https://i.meee.com.tw/Z2BgMwl.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"},"atk":{"img":"https://i.meee.com.tw/qIq6xLx.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"}},
- {"name":"深淵的暴風雪","date":"2025/12/18","src":"雪境妖精箱子","colors":["黑"],"idle":{"img":"https://i.meee.com.tw/6gWVTGz.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"},"atk":{"img":"https://i.meee.com.tw/3dB6k87.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"}},
- {"name":"純白的暴風雪","date":"2025/12/18","src":"雪境妖精箱子","colors":["白"],"idle":{"img":"https://i.meee.com.tw/1JThbjq.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"},"atk":{"img":"https://i.meee.com.tw/bnAdL9L.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"}},
- {"name":"深夜的雪花","date":"2025/12/18","src":"雪境妖精箱子","colors":["黑"],"idle":{"img":"https://i.meee.com.tw/uazrUHS.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"},"atk":{"img":"https://i.meee.com.tw/JF7DhgD.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"}},
- {"name":"冷酷的雪花","date":"2025/12/18","src":"雪境妖精箱子","colors":["藍"],"idle":{"img":"https://i.meee.com.tw/zgVawxM.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"},"atk":{"img":"https://i.meee.com.tw/u6NGwop.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"}},
- {"name":"霜花","date":"2025/12/18","src":"雪境妖精箱子","colors":["白","銀"],"idle":{"img":"https://i.meee.com.tw/jYaTp2C.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"},"atk":{"img":"https://i.meee.com.tw/FXEFK3B.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=4B9BBDAA338E8B08C9368719B6757AFB.3324"}},
- {"name":"單色雷擊","date":"2025/11/27","src":"雙龍傀儡箱子","colors":["黑","白"],"idle":{"img":"https://i.meee.com.tw/qyu1U7t.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=37C3FACAC0B7B5237C1BCC4978241309.3317"},"atk":{"img":"https://i.meee.com.tw/0SzYfZB.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=37C3FACAC0B7B5237C1BCC4978241309.3317"}},
- {"name":"奢華星星之門","date":"2025/11/27","src":"雙龍傀儡箱子","colors":["黃","橙","金"],"idle":{"img":"https://i.meee.com.tw/dj7Xaml.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=37C3FACAC0B7B5237C1BCC4978241309.3317"},"atk":{"img":"https://i.meee.com.tw/GqyWMtS.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=37C3FACAC0B7B5237C1BCC4978241309.3317"}},
- {"name":"中毒爆裂之星","date":"2025/10/30","src":"萌兔愛麗絲箱子","colors":["紫"],"idle":{"img":"https://i.meee.com.tw/854aBbu.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=CFE79E2597DECA41B0B79FABDA10C570.3300"},"atk":{"img":"https://i.meee.com.tw/f94UUCf.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=CFE79E2597DECA41B0B79FABDA10C570.3300"}},
- {"name":"純真的爆裂之星","date":"2025/10/30","src":"萌兔愛麗絲箱子","colors":["白","銀"],"idle":{"img":"https://i.meee.com.tw/kYwDb3A.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=CFE79E2597DECA41B0B79FABDA10C570.3300"},"atk":{"img":"https://i.meee.com.tw/XjvjxC4.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=CFE79E2597DECA41B0B79FABDA10C570.3300"}},
- {"name":"清爽的爆裂之星","date":"2025/10/30","src":"萌兔愛麗絲箱子","colors":["黃","橙","金"],"idle":{"img":"https://i.meee.com.tw/qyjzIY2.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=CFE79E2597DECA41B0B79FABDA10C570.3300"},"atk":{"img":"https://i.meee.com.tw/6JUffOp.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=CFE79E2597DECA41B0B79FABDA10C570.3300"}},
- {"name":"可愛的爆裂之星","date":"2025/10/30","src":"萌兔愛麗絲箱子","colors":["粉","紫"],"idle":{"img":"https://i.meee.com.tw/A5LkvIz.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=CFE79E2597DECA41B0B79FABDA10C570.3300"},"atk":{"img":"https://i.meee.com.tw/e5uVPxg.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=CFE79E2597DECA41B0B79FABDA10C570.3300"}},
- {"name":"夢幻的愛麗絲花紋小兔子","date":"2025/10/30","src":"萌兔愛麗絲箱子","colors":["綠","橙"],"idle":{"img":"https://i.meee.com.tw/gai9gbD.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=CFE79E2597DECA41B0B79FABDA10C570.3300"},"atk":{"img":"https://i.meee.com.tw/m1fsm0e.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=CFE79E2597DECA41B0B79FABDA10C570.3300"}},
- {"name":"夢幻的愛麗絲小兔子","date":"2025/10/30","src":"萌兔愛麗絲箱子","colors":["彩","黑","白"],"idle":{"img":"https://i.meee.com.tw/n2nsUOc.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=CFE79E2597DECA41B0B79FABDA10C570.3300"},"atk":{"img":"https://i.meee.com.tw/7wktWoB.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=CFE79E2597DECA41B0B79FABDA10C570.3300"}},
- {"name":"童心氣球","date":"2025/09/11","src":"皇家普利莫學院箱子","colors":["彩"],"idle":{"img":"https://i.meee.com.tw/anNN0Th.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=A0883058B9C76F87DFFE784B54EA4D52.3281"},"atk":{"img":"https://i.meee.com.tw/5rtlIgh.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=A0883058B9C76F87DFFE784B54EA4D52.3281"}},
- {"name":"童話妖精","date":"2025/09/11","src":"皇家普利莫學院箱子","colors":["黃","橙","金"],"idle":{"img":"https://i.meee.com.tw/B6mzCJN.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=A0883058B9C76F87DFFE784B54EA4D52.3281"},"atk":{"img":"https://i.meee.com.tw/tCZhFr6.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=A0883058B9C76F87DFFE784B54EA4D52.3281"}},
- {"name":"寒氣","date":"2025/08/14","src":"伊魯夏簽到 S6活動","colors":["藍"],"idle":{"img":"https://i.meee.com.tw/ZVczb9M.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=0D4221AF9E856381EAD2D3590E938E74.3264"},"atk":{"img":"https://i.meee.com.tw/sHk5cUQ.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=0D4221AF9E856381EAD2D3590E938E74.3264"}},
- {"name":"猜拳","date":"2025/08/14","src":"伊魯夏簽到 S6活動","colors":["橙"],"idle":{"img":"https://i.meee.com.tw/PxB9t88.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=0D4221AF9E856381EAD2D3590E938E74.3264"},"atk":{"img":"https://i.meee.com.tw/RnFxsDc.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=0D4221AF9E856381EAD2D3590E938E74.3264"}},
- {"name":"新瑪奇凱爾特","date":"2025/07/17","src":"瑪奇20週年活動-直接置入信箱","colors":["白","黑","銀"],"idle":{"img":"https://i.imgur.com/DZ2FEoD.gif","link":"https://mabinogi.nexon.co.jp/notice/eventBoardContent.asp?st=&se=&dp=0&th=10120999&ix=10120"},"atk":{"img":"https://i.imgur.com/Z0qQWzP.gif","link":"https://mabinogi.nexon.co.jp/notice/eventBoardContent.asp?st=&se=&dp=0&th=10120999&ix=10120"}},
- {"name":"生命的花苞","date":"2025/07/17","src":"闇之妖精箱子","colors":["紫"],"idle":{"img":"https://i.imgur.com/MnHNSkp.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"},"atk":{"img":"https://i.imgur.com/mHfJcyB.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"}},
- {"name":"腐敗的孢子","date":"2025/07/17","src":"闇之妖精箱子","colors":["紫"],"idle":{"img":"https://i.imgur.com/ifPT24f.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"},"atk":{"img":"https://i.imgur.com/Ca0KVaR.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"}},
- {"name":"冷酷的火神","date":"2025/07/17","src":"闇之妖精箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/U4Ra8Lp.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"},"atk":{"img":"https://i.imgur.com/gxLJuUk.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"}},
- {"name":"業火的火神","date":"2025/07/17","src":"闇之妖精箱子","colors":["橙","紅"],"idle":{"img":"https://i.imgur.com/42DeEVA.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"},"atk":{"img":"https://i.imgur.com/IvCXs81.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"}},
- {"name":"墮落風刃","date":"2025/07/17","src":"闇之妖精箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/PUeqbu9.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"},"atk":{"img":"https://i.imgur.com/uWP8G3g.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"}},
- {"name":"冷酷風刃","date":"2025/07/17","src":"闇之妖精箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/FPBWoT0.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"},"atk":{"img":"https://i.imgur.com/hloiMXt.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"}},
- {"name":"殘酷風刃","date":"2025/07/17","src":"闇之妖精箱子","colors":["紅","黑"],"idle":{"img":"https://i.imgur.com/osSMCBK.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"},"atk":{"img":"https://i.imgur.com/mn85M2y.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"}},
- {"name":"純粹風刃","date":"2025/07/17","src":"闇之妖精箱子","colors":["黑","白","銀"],"idle":{"img":"https://i.imgur.com/2KnilPA.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"},"atk":{"img":"https://i.imgur.com/njEjtP2.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"}},
- {"name":"光彩照人","date":"2025/07/17","src":"闇之妖精箱子","colors":["粉"],"idle":{"img":"https://i.imgur.com/zXsJdEU.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"},"atk":{"img":"https://i.imgur.com/YoY608u.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"}},
- {"name":"冷雲","date":"2025/07/17","src":"闇之妖精箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/i5PijVB.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"},"atk":{"img":"https://i.imgur.com/FVPY476.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"}},
- {"name":"烏雲","date":"2025/07/17","src":"闇之妖精箱子","colors":["粉"],"idle":{"img":"https://i.imgur.com/jNtvROa.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"},"atk":{"img":"https://i.imgur.com/1giBBXb.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=47166A17A808A122E8401864C8CB66F4.3249"}},
- {"name":"血腥蝶影","date":"2025/07/03","src":"龐克狂徒箱子","colors":["紅"],"idle":{"img":"https://i.imgur.com/HU9t6aU.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"},"atk":{"img":"https://i.imgur.com/KaUJjJT.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"}},
- {"name":"帝華蝶影","date":"2025/07/03","src":"龐克狂徒箱子","colors":["黃","橙","金"],"idle":{"img":"https://i.imgur.com/9KJAZ7q.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"},"atk":{"img":"https://i.imgur.com/2D0V6Tv.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"}},
- {"name":"幽芳蝶影","date":"2025/07/03","src":"龐克狂徒箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/XZBvw8d.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"},"atk":{"img":"https://i.imgur.com/UTuG3I5.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"}},
- {"name":"毒幻蝶影","date":"2025/07/03","src":"龐克狂徒箱子","colors":["紫"],"idle":{"img":"https://i.imgur.com/Kwqo1a7.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"},"atk":{"img":"https://i.imgur.com/HF2j7vU.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"}},
- {"name":"純淨蝶影","date":"2025/07/03","src":"龐克狂徒箱子","colors":["白","銀"],"idle":{"img":"https://i.imgur.com/PO6wRzl.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"},"atk":{"img":"https://i.imgur.com/JbpWbt9.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"}},
- {"name":"黑霧繚繞","date":"2025/07/03","src":"龐克狂徒箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/zpJ5nV4.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"},"atk":{"img":"https://i.imgur.com/2Q8paTL.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"}},
- {"name":"藍色琥珀","date":"2025/07/03","src":"龐克狂徒箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/nvymUyR.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"},"atk":{"img":"https://i.imgur.com/kNtigJM.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=527C3D53192EEF5B88A0D3DE57268D7D.2265"}},
- {"name":"超電子","date":"2025/05/08","src":"機密計畫箱子","colors":["黃","綠"],"idle":{"img":"https://i.imgur.com/GYtVXvX.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=547362374D659CC5D6DF1FFF4CF8F2A6.2242"},"atk":{"img":"https://i.imgur.com/7Cd81EW.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=547362374D659CC5D6DF1FFF4CF8F2A6.2242"}},
- {"name":"海浪波滔","date":"2025/04/30","src":"海洋守護者箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/8HCPGpy.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=77F51D12B3207F585F53110A1224B652.2241"},"atk":{"img":"https://i.imgur.com/mMFb6OX.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=77F51D12B3207F585F53110A1224B652.2241"}},
- {"name":"海邊散步","date":"2025/04/30","src":"海洋守護者箱子","colors":["粉"],"idle":{"img":"https://i.imgur.com/Zzloq22.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=77F51D12B3207F585F53110A1224B652.2241"},"atk":{"img":"https://i.imgur.com/oeahTc8.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=77F51D12B3207F585F53110A1224B652.2241"}},
- {"name":"清雅的星星之門","date":"2025/04/17","src":"落花飛劍箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/juYRTFQ.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4892688"},"atk":{"img":"https://i.imgur.com/AIDjGUk.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4892688"}},
- {"name":"華麗的星星之門","date":"2025/04/17","src":"落花飛劍箱子","colors":["黃","橙","金"],"idle":{"img":"https://i.imgur.com/DmMnV5A.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4892688"},"atk":{"img":"https://i.imgur.com/CI9hfEV.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4892688"}},
- {"name":"雷霆萬鈞","date":"2025/04/17","src":"落花飛劍箱子","colors":["紅"],"idle":{"img":"https://i.imgur.com/YijHKgY.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4892688"},"atk":{"img":"https://i.imgur.com/fs7kTrB.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4892688"}},
- {"name":"永恆太陽神","date":"2025/04/17","src":"落花飛劍箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/dqVugrs.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4892688"},"atk":{"img":"https://i.imgur.com/5V8J9Sw.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4892688"}},
- {"name":"天堂甜蜜腳印","date":"2025/04/02","src":"甜蜜果園箱子","colors":["藍","綠"],"idle":{"img":"https://i.imgur.com/bU5IbvG.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890691"},"atk":{"img":"https://i.imgur.com/1f3ThSW.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890691"}},
- {"name":"夢幻甜蜜腳印","date":"2025/04/02","src":"甜蜜果園箱子","colors":["紫"],"idle":{"img":"https://i.imgur.com/skaFfpx.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890691"},"atk":{"img":"https://i.imgur.com/eaYRlDq.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890691"}},
- {"name":"深淵雷破","date":"2025/04/02","src":"甜蜜果園箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/bDDti4j.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890430"},"atk":{"img":"https://i.imgur.com/NYgZY8M.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890430"}},
- {"name":"憤怒雷破","date":"2025/04/02","src":"甜蜜果園箱子","colors":["紅"],"idle":{"img":"https://i.imgur.com/xgHLZjw.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890430"},"atk":{"img":"https://i.imgur.com/KnZ19Qj.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890430"}},
- {"name":"黑與白","date":"2025/02/13","src":"伊魯夏長期簽到S5","colors":["黑","白"],"idle":{"img":"https://i.imgur.com/m7IJlIM.gif","link":"https://mabinogi.nexon.com/page/event/2023/0907_check/index.asp"},"atk":{"img":"https://i.imgur.com/lkO2Mz4.gif","link":"https://mabinogi.nexon.com/page/event/2023/0907_check/index.asp"}},
- {"name":"灰色刀刃","date":"2025/02/13","src":"伊魯夏長期簽到S5","colors":["黑","白","銀"],"idle":{"img":"https://i.imgur.com/k9vdrw0.gif","link":"https://mabinogi.nexon.com/page/event/2023/0907_check/index.asp"},"atk":{"img":"https://i.imgur.com/9S4xso7.gif","link":"https://mabinogi.nexon.com/page/event/2023/0907_check/index.asp"}},
- {"name":"爆裂之星","date":"2024/12/26","src":"龐克夜叉箱子","colors":["彩","白","銀","藍","紫"],"idle":{"img":"https://i.imgur.com/9gYVifW.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=E20AE613D3D0C2F6EC0C483C3022C3FE.2201"},"atk":{"img":"https://i.imgur.com/PxafVWX.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=E20AE613D3D0C2F6EC0C483C3022C3FE.2201"}},
- {"name":"惡魔之子","date":"2024/12/26","src":"龐克夜叉箱子","colors":["紅","橙"],"idle":{"img":"https://i.imgur.com/Z8C2aaM.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=E20AE613D3D0C2F6EC0C483C3022C3FE.2201"},"atk":{"img":"https://i.imgur.com/zxM3GMe.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=E20AE613D3D0C2F6EC0C483C3022C3FE.2201"}},
- {"name":"冬日指南","date":"2024/12/12","src":"2024冬季Freeseason - 星星氣息商店","colors":["彩","白","銀"],"idle":{"img":"https://i.imgur.com/EjVaqbI.gif","link":"https://mabinogi.nexon.com/page/event/2023/1214_soldier/index.asp"},"atk":{"img":"https://i.imgur.com/X3SUgAI.gif","link":"https://mabinogi.nexon.com/page/event/2023/1214_soldier/index.asp"}},
- {"name":"啟示獄火","date":"2024/11/21","src":"月光森林守護者箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/QXdsR6Y.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"},"atk":{"img":"https://i.imgur.com/eNe7nH9.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"}},
- {"name":"原子雷霆","date":"2024/11/21","src":"月光森林守護者箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/On6e8JF.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"},"atk":{"img":"https://i.imgur.com/X7ugvbZ.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"}},
- {"name":"帝王雷霆","date":"2024/11/21","src":"月光森林守護者箱子","colors":["黃","橙","金"],"idle":{"img":"https://i.imgur.com/VcDsE6S.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"},"atk":{"img":"https://i.imgur.com/SNwxlxX.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"}},
- {"name":"無限地獄","date":"2024/11/21","src":"月光森林守護者箱子","colors":["紫","粉"],"idle":{"img":"https://i.imgur.com/AwLwP5Q.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"},"atk":{"img":"https://i.imgur.com/Zu4WwRH.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"}},
- {"name":"永恆地獄","date":"2024/11/21","src":"月光森林守護者箱子","colors":["銀","白","黑"],"idle":{"img":"https://i.imgur.com/W07gD0s.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"},"atk":{"img":"https://i.imgur.com/mhBBjul.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"}},
- {"name":"森之精靈","date":"2024/11/21","src":"月光森林守護者箱子","colors":["黃","綠"],"idle":{"img":"https://i.imgur.com/7uKJzkn.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"},"atk":{"img":"https://i.imgur.com/YpeXWee.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"}},
- {"name":"綻放","date":"2024/11/21","src":"月光森林守護者箱子","colors":["綠"],"idle":{"img":"https://i.imgur.com/lU4TbZy.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"},"atk":{"img":"https://i.imgur.com/WUhglyN.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=AD2F3167319A11AE2E902EDCA1693529.2193"}},
- {"name":"煥顏獄火(煥光獄火)","date":"2024/11/14","src":"闇影懸絲木偶箱子","colors":["綠","藍"],"idle":{"img":"https://i.imgur.com/zCPpcmd.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=9D0739C3226911A13D4BAEDE655F4B26.2181"},"atk":{"img":"https://i.imgur.com/dh09zTN.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=9D0739C3226911A13D4BAEDE655F4B26.2181"}},
- {"name":"惡魔獄火","date":"2024/11/14","src":"闇影懸絲木偶箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/PVE5uVn.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=9D0739C3226911A13D4BAEDE655F4B26.2181"},"atk":{"img":"https://i.imgur.com/4yYj02u.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=9D0739C3226911A13D4BAEDE655F4B26.2181"}},
- {"name":"暗黑破壞","date":"2024/11/14","src":"闇影懸絲木偶箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/1Cf7SDi.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=9D0739C3226911A13D4BAEDE655F4B26.2181"},"atk":{"img":"https://i.imgur.com/m9YKRB9.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=9D0739C3226911A13D4BAEDE655F4B26.2181"}},
- {"name":"巨大雷霆","date":"2024/11/14","src":"闇影懸絲木偶箱子","colors":["黃","紅"],"idle":{"img":"https://i.imgur.com/0nJKstw.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=9D0739C3226911A13D4BAEDE655F4B26.2181"},"atk":{"img":"https://i.imgur.com/P89Lcwf.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=9D0739C3226911A13D4BAEDE655F4B26.2181"}},
- {"name":"閃耀地獄","date":"2024/11/14","src":"闇影懸絲木偶箱子","colors":["綠"],"idle":{"img":"https://i.imgur.com/cp8OF7V.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=9D0739C3226911A13D4BAEDE655F4B26.2181"},"atk":{"img":"https://i.imgur.com/bObZ3hA.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=9D0739C3226911A13D4BAEDE655F4B26.2181"}},
- {"name":"束縛的氣息","date":"2024/11/14","src":"闇影懸絲木偶箱子","colors":["綠"],"idle":{"img":"https://i.imgur.com/xWNIW7e.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=9D0739C3226911A13D4BAEDE655F4B26.2181"},"atk":{"img":"https://i.imgur.com/QSIDNe1.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=9D0739C3226911A13D4BAEDE655F4B26.2181"}},
- {"name":"天降審判","date":"2024/10/31","src":"愛爾琳信差箱子","colors":["白","銀"],"idle":{"img":"https://i.imgur.com/iiVFhh6.gif","link":"https://mabinogi.nexon.co.jp/notice/infoBoardContent.asp?st=&se=&dp=0&th=9854999&ix=9854"},"atk":{"img":"https://i.imgur.com/ZDjyVZY.gif","link":"https://mabinogi.nexon.co.jp/notice/infoBoardContent.asp?st=&se=&dp=0&th=9854999&ix=9854"}},
- {"name":"深淵的火花","date":"2024/10/31","src":"貝仁破壞者簽到活動","colors":["紫"],"idle":{"img":"https://i.imgur.com/Zik9nUS.gif","link":"https://mabinogi.fandom.com/ko/wiki/정령_형상변환_리큐르(심연의_불꽃)"},"atk":{"img":"https://i.imgur.com/Q230vBt.gif","link":"https://mabinogi.fandom.com/ko/wiki/정령_형상변환_리큐르(심연의_불꽃)"}},
- {"name":"燃燒的火花","date":"2024/10/31","src":"貝仁破壞者簽到活動","colors":["橙","紅"],"idle":{"img":"https://i.imgur.com/jOMKDzy.gif","link":"https://mabinogi.fandom.com/ko/wiki/정령_형상변환_리큐르(타오르는_불꽃)"},"atk":{"img":"https://i.imgur.com/4wGzCK5.gif","link":"https://mabinogi.fandom.com/ko/wiki/정령_형상변환_리큐르(타오르는_불꽃)"}},
- {"name":"黑玫瑰","date":"2024/10/17","src":"世界流浪者箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/JMDvf8c.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"},"atk":{"img":"https://i.imgur.com/kpD055E.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"}},
- {"name":"深淵地獄","date":"2024/10/17","src":"世界流浪者箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/KMcyMwJ.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"},"atk":{"img":"https://i.imgur.com/EgVh4Lw.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"}},
- {"name":"明亮的神聖光芒","date":"2024/10/17","src":"世界流浪者箱子","colors":["綠"],"idle":{"img":"https://i.imgur.com/bKkEv58.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"},"atk":{"img":"https://i.imgur.com/ZkYj6HK.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"}},
- {"name":"冒出的珠子","date":"2024/10/17","src":"世界流浪者箱子","colors":["粉","紫"],"idle":{"img":"https://i.imgur.com/zIS3KTf.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"},"atk":{"img":"https://i.imgur.com/cT407bO.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"}},
- {"name":"光明的黑暗誘餌","date":"2024/10/17","src":"世界流浪者箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/mm0uPRZ.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"},"atk":{"img":"https://i.imgur.com/TgIx75m.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"}},
- {"name":"夢幻的黑暗誘餌","date":"2024/10/17","src":"世界流浪者箱子","colors":["紫"],"idle":{"img":"https://i.imgur.com/Lahudj6.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"},"atk":{"img":"https://i.imgur.com/Eqwg2lh.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"}},
- {"name":"燦爛的黑暗誘餌","date":"2024/10/17","src":"世界流浪者箱子","colors":["白"],"idle":{"img":"https://i.imgur.com/11KrYkD.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"},"atk":{"img":"https://i.imgur.com/Phu6QZV.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4891051"}},
- {"name":"慵懶的陽光","date":"2024/09/26","src":"香氛熊熊點數簽到活動","colors":["彩"],"idle":{"img":"https://i.imgur.com/10s72gQ.gif","link":"https://mabinogi.nexon.com/m/news/event_view.asp?id=4890918"},"atk":{"img":"https://i.imgur.com/4n4tiaR.gif","link":"https://mabinogi.nexon.com/m/news/event_view.asp?id=4890918"}},
- {"name":"龜裂","date":"2024/09/12","src":"天界聖域箱子","colors":["紫","藍"],"idle":{"img":"https://i.imgur.com/8Cw1B9H.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C2BB12016AEF9A751D052B3DC4426A55.2148"},"atk":{"img":"https://i.imgur.com/ihQC5P6.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C2BB12016AEF9A751D052B3DC4426A55.2148"}},
- {"name":"天界","date":"2024/09/12","src":"天界聖域箱子","colors":["綠"],"idle":{"img":"https://i.imgur.com/h5fF2Nf.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C2BB12016AEF9A751D052B3DC4426A55.2148"},"atk":{"img":"https://i.imgur.com/6zGJsC3.gif","link":"https://mabinogi-gama-event.beanfun.com/index?Url=C2BB12016AEF9A751D052B3DC4426A55.2148"}},
- {"name":"新瑪奇7000日","date":"2024/09/12","src":"7000日慶祝活動","colors":["粉"],"idle":{"img":"https://i.imgur.com/h7xgaYV.gif","link":"https://tw-event.beanfun.com/mabinogi/EventAD/EventAD.aspx?EventADID=10769"},"atk":{"img":"https://i.imgur.com/Eynz63m.gif","link":"https://tw-event.beanfun.com/mabinogi/EventAD/EventAD.aspx?EventADID=10769"}},
- {"name":"愛心繪圖","date":"2024/08/08","src":"托利的情人節活動","colors":["粉"],"idle":{"img":"https://i.imgur.com/vaYapGZ.gif","link":"https://tw-event.beanfun.com/mabinogi/EventAD/EventAD.aspx?EventADID=10631"},"atk":{"img":"https://i.imgur.com/rG8o0yj.gif","link":"https://tw-event.beanfun.com/mabinogi/EventAD/EventAD.aspx?EventADID=10631"}},
- {"name":"煙燻雲彩","date":"2024/07/25","src":"霓虹暗忍箱子","colors":["銀","白"],"idle":{"img":"https://i.imgur.com/FTEL1hn.gif","link":"https://luoqi.tiancity.com/homepage/event/2024/0626act/"},"atk":{"img":"https://i.imgur.com/mjR1wX5.gif","link":"https://luoqi.tiancity.com/homepage/event/2024/0626act/"}},
- {"name":"蝴蝶展翅","date":"2024/07/25","src":"霓虹暗忍箱子","colors":["紅","粉"],"idle":{"img":"https://i.imgur.com/baW1ICy.gif","link":"https://luoqi.tiancity.com/homepage/event/2024/0626act/"},"atk":{"img":"https://i.imgur.com/OUfwX0j.gif","link":"https://luoqi.tiancity.com/homepage/event/2024/0626act/"}},
- {"name":"彩虹波浪","date":"2024/05/23","src":"伊魯夏的出席簽到! ｜ 第四季","colors":["彩"],"idle":{"img":"https://i.imgur.com/GqR1dRb.gif","link":"https://mabinogi.nexon.com/page/event/2023/0202_check/index.asp"},"atk":{"img":"https://i.imgur.com/E6bURQv.gif","link":"https://mabinogi.nexon.com/page/event/2023/0202_check/index.asp"}},
- {"name":"溢散的黑暗","date":"2024/05/23","src":"伊魯夏的出席簽到! ｜ 第四季","colors":["黑"],"idle":{"img":"https://i.imgur.com/1FdfRBq.gif","link":"https://mabinogi.nexon.com/page/event/2023/0202_check/index.asp"},"atk":{"img":"https://i.imgur.com/PNDvgb7.gif","link":"https://mabinogi.nexon.com/page/event/2023/0202_check/index.asp"}},
- {"name":"流星","date":"2024/04/11","src":"19周年活動 - 慶典商店(第四周開放)","colors":["黃","彩","金","橙"],"idle":{"img":"https://i.imgur.com/1OKcpzQ.gif","link":"https://mabinogi.nexon.com/page/event/2023/0622_19th/index.asp#/section4"},"atk":{"img":"https://i.imgur.com/lO8np9S.gif","link":"https://mabinogi.nexon.com/page/event/2023/0622_19th/index.asp#/section4"}},
- {"name":"光輝穿刺","date":"2024/04/11","src":"煉獄之神箱子","colors":["紅","橙"],"idle":{"img":"https://i.imgur.com/x0JCq2j.gif","link":""},"atk":{"img":"https://i.imgur.com/aV9hOmE.gif","link":""}},
- {"name":"迷霧花漾誘惑","date":"2024/03/14","src":"貴族校園箱子","colors":["紫"],"idle":{"img":"https://i.imgur.com/utu7BrS.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4891675"},"atk":{"img":"https://i.imgur.com/9C0iYh5.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4891675"}},
- {"name":"溫柔花漾誘惑","date":"2024/03/14","src":"貴族校園箱子","colors":["黃","綠"],"idle":{"img":"https://i.imgur.com/xPg2SLe.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4891675"},"atk":{"img":"https://i.imgur.com/l5NtBh3.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4891675"}},
- {"name":"狂暴雷擊","date":"2024/03/14","src":"貴族校園箱子","colors":["粉"],"idle":{"img":"https://i.imgur.com/OtLfXVb.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4891675"},"atk":{"img":"https://i.imgur.com/YBBKEYS.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4891675"}},
- {"name":"君臨雷碎","date":"2024/03/14","src":"貴族校園箱子","colors":["黃","金"],"idle":{"img":"https://i.imgur.com/T3d8iLn.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4891675"},"atk":{"img":"https://i.imgur.com/EQUHQn4.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4891675"}},
- {"name":"深淵閃雷","date":"2024/03/14","src":"貴族校園箱子","colors":["白"],"idle":{"img":"https://i.imgur.com/GtFeBZP.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4891675"},"atk":{"img":"https://i.imgur.com/6692elj.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4891675"}},
- {"name":"發生錯誤","date":"2024/02/29","src":"數位駭客箱子","colors":["紅"],"idle":{"img":"https://i.imgur.com/JFuqtFC.gif","link":"https://mabinogi.nexon.co.jp/notice/infoBoardContent.asp?ix=9550"},"atk":{"img":"https://i.imgur.com/NooJLly.gif","link":""}},
- {"name":"駭客警告","date":"2024/02/29","src":"數位駭客箱子","colors":["黃","橙","金"],"idle":{"img":"https://i.imgur.com/NDYHro0.gif","link":"https://mabinogi.nexon.co.jp/notice/infoBoardContent.asp?ix=9550"},"atk":{"img":"https://i.imgur.com/ZHLbsdG.gif","link":""}},
- {"name":"駭客載入中","date":"2024/02/29","src":"數位駭客箱子","colors":["綠"],"idle":{"img":"https://i.imgur.com/Cj6Lr8s.gif","link":""},"atk":{"img":"https://i.imgur.com/Uk6ZEQW.gif","link":""}},
- {"name":"血腥渾沌之眼","date":"2023/12/28","src":"摩納哥珠寶箱子","colors":["紅","黑"],"idle":{"img":"https://i.imgur.com/H1Ji9HH.gif","link":"https://luoqi.tiancity.com/homepage/event/2024/0103act/"},"atk":{"img":"https://i.imgur.com/jhIqpr0.gif","link":"https://luoqi.tiancity.com/homepage/event/2024/0103act/"}},
- {"name":"深淵吸血鬼","date":"2023/12/28","src":"摩納哥珠寶箱子","colors":["黑","紫"],"idle":{"img":"https://i.imgur.com/x4Iqo6p.gif","link":"https://luoqi.tiancity.com/homepage/event/2024/0103act/"},"atk":{"img":"https://i.imgur.com/wfiXbBn.gif","link":"https://luoqi.tiancity.com/homepage/event/2024/0103act/"}},
- {"name":"知識","date":"2023/12/14","src":"2023 冬季! 閃耀的成長! 活動","colors":["綠","白","銀"],"idle":{"img":"https://i.imgur.com/iAg0ZXU.gif","link":"https://tw.hicdn.beanfun.com/beanfun/promo/Mabi/E20231214_freeseason/index.html"},"atk":{"img":"https://i.imgur.com/PdblFx9.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/1115act/"}},
- {"name":"淘氣鬼的騙術","date":"2023/11/23","src":"華麗馬戲團箱子","colors":["白","黑"],"idle":{"img":"https://i.imgur.com/AOXn0bM.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/1115act/"},"atk":{"img":"https://i.imgur.com/0ilWLfG.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/1115act/"}},
- {"name":"誓言印記","date":"2023/11/09","src":"夜之誓約箱子","colors":["紫"],"idle":{"img":"https://i.imgur.com/yYrGM2I.gif","link":"https://mabinogi.nexon.co.jp/notice/infoBoardContent.asp?ix=9389"},"atk":{"img":"https://i.imgur.com/fMfJ0uJ.gif","link":"https://mabinogi.nexon.co.jp/notice/infoBoardContent.asp?ix=9389"}},
- {"name":"惡魔憤怒的低語","date":"2023/10/12","src":"銀白之梟箱子","colors":["紅"],"idle":{"img":"https://i.imgur.com/ldmGBPJ.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890237"},"atk":{"img":"https://i.imgur.com/qWCo1wD.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890237"}},
- {"name":"深淵閃光火焰","date":"2023/10/12","src":"銀白之梟箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/5ytwnif.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890237"},"atk":{"img":"https://i.imgur.com/RxcwI2Y.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890237"}},
- {"name":"閃爍的新月","date":"2023/10/12","src":"銀白之梟箱子","colors":["紫","藍","白","銀"],"idle":{"img":"https://i.imgur.com/fLuFWND.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890237"},"atk":{"img":"https://i.imgur.com/fPLNECi.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890237"}},
- {"name":"紫羅蘭風暴","date":"2023/10/12","src":"銀白之梟箱子","colors":["紫"],"idle":{"img":"https://i.imgur.com/JcoCZVM.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890237"},"atk":{"img":"https://i.imgur.com/YnX3hNe.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890237"}},
- {"name":"時間的流逝","date":"2023/10/12","src":"銀白之梟箱子","colors":["黃","橙","金"],"idle":{"img":"https://i.imgur.com/N1Eo3aF.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890237"},"atk":{"img":"https://i.imgur.com/ncpksrg.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890237"}},
- {"name":"圓形鉅片","date":"2023/10/05","src":"伊魯夏的出席簽到!第三季活動","colors":["紫"],"idle":{"img":"https://i.imgur.com/MHN7lAH.gif","link":"https://mabinogi.nexon.com/page/event/2022/0901_check/index.asp"},"atk":{"img":"https://i.imgur.com/Ra4QvIN.gif","link":"https://mabinogi.nexon.com/page/event/2022/0901_check/index.asp"}},
- {"name":"玻璃碎片","date":"2023/10/05","src":"伊魯夏的出席簽到!第三季活動","colors":["白","銀","黑"],"idle":{"img":"https://i.imgur.com/p6rx2Yo.gif","link":"https://mabinogi.nexon.com/page/event/2022/0901_check/index.asp"},"atk":{"img":"https://i.imgur.com/WzuMFQe.gif","link":"https://mabinogi.nexon.com/page/event/2022/0901_check/index.asp"}},
- {"name":"殞滅雷帝","date":"2023/08/17","src":"盛夏浪潮箱子","colors":["黃","橙","金"],"idle":{"img":"https://i.imgur.com/T86AFVV.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/0726act/"},"atk":{"img":"https://i.imgur.com/dIJoyBu.gif","link":"https://www.youtube.com/watch?v=8mmey1_D7SA"}},
- {"name":"縛柩幽火","date":"2023/08/17","src":"盛夏浪潮箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/yJKuKpF.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/0726act/"},"atk":{"img":"https://i.imgur.com/BAYURbE.gif","link":"https://www.youtube.com/watch?v=pZFM9wDW3IE"}},
- {"name":"水花浪湧","date":"2023/08/17","src":"盛夏浪潮箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/ksF14GM.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/0726act/"},"atk":{"img":"https://i.imgur.com/w6GwGmt.gif","link":"https://www.youtube.com/watch?v=FN67x-Q1b2U"}},
- {"name":"盛夏浪潮","date":"2023/08/17","src":"盛夏浪潮箱子","colors":["藍","白","銀"],"idle":{"img":"https://i.imgur.com/ugyRibY.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/0726act/"},"atk":{"img":"https://i.imgur.com/OXTrinU.gif","link":"https://www.youtube.com/watch?v=xIQLzc7y8Jc"}},
- {"name":"極瞬反應","date":"2023/08/17","src":"盛夏浪潮箱子","colors":["綠"],"idle":{"img":"https://i.imgur.com/GBagi5z.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/0726act/"},"atk":{"img":"https://i.imgur.com/vQz4U8x.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/0726act/"}},
- {"name":"日日花漾","date":"2023/07/27","src":"日日花漾箱子","colors":["綠","黃"],"idle":{"img":"https://i.imgur.com/OtUqo0j.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/0628act/"},"atk":{"img":"https://i.imgur.com/dDk0v5v.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/0628act/"}},
- {"name":"殘酷的魂飛魄散","date":"2023/05/25","src":"月下的陰間使者箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/KgFvcep.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890638"},"atk":{"img":"https://i.imgur.com/tYuePIf.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890638"}},
- {"name":"魂飛魄散","date":"2023/05/25","src":"月下的陰間使者箱子","colors":["紅","橙"],"idle":{"img":"https://i.imgur.com/GnzQHW2.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890638"},"atk":{"img":"https://i.imgur.com/jgTjv49.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890638"}},
- {"name":"月下的一閃","date":"2023/05/25","src":"月下的陰間使者箱子","colors":["紫"],"idle":{"img":"https://i.imgur.com/0NGDhTJ.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890638"},"atk":{"img":"https://i.imgur.com/1tUJgAN.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890638"}},
- {"name":"一閃","date":"2023/05/25","src":"月下的陰間使者箱子","colors":["紅"],"idle":{"img":"https://i.imgur.com/6bwvhL8.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890638"},"atk":{"img":"https://i.imgur.com/RHHBEhF.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890638"}},
- {"name":"靈魂的吶喊","date":"2023/05/11","src":"月夜追擊者的所有物","colors":["綠"],"idle":{"img":"https://i.imgur.com/LuHRUh1.gif","link":"https://mabinogi.nexon.com/page/event/2021/1021_moonlight/index.asp#/event2"},"atk":{"img":"https://i.imgur.com/EBAOMeo.gif","link":"https://mabinogi.nexon.com/page/event/2021/1021_moonlight/index.asp#/event2"}},
- {"name":"惡魔的低語","date":"2023/05/11","src":"月夜追擊者的所有物","colors":["黑"],"idle":{"img":"https://i.imgur.com/oeJFSSx.gif","link":"https://mabinogi.nexon.com/page/event/2021/1021_moonlight/index.asp#/event2"},"atk":{"img":"https://i.imgur.com/XLBbfLw.gif","link":"https://mabinogi.nexon.com/page/event/2021/1021_moonlight/index.asp#/event2"}},
- {"name":"影龍","date":"2023/04/13","src":"龍之守護者箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/TSKYaHe.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/0412act/"},"atk":{"img":"https://i.imgur.com/95fG0vL.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/0412act/"}},
- {"name":"焰龍","date":"2023/04/13","src":"龍之守護者箱子","colors":["橙","紅"],"idle":{"img":"https://i.imgur.com/o9luNdK.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/0412act/"},"atk":{"img":"https://i.imgur.com/xeTA5KX.gif","link":"https://luoqi.tiancity.com/homepage/event/2023/0412act/"}},
- {"name":"華麗的波動","date":"2023/03/30","src":"流浪劇團箱子","colors":["彩"],"idle":{"img":"https://i.imgur.com/8e6fpFq.gif","link":"https://www.youtube.com/watch?v=89OSNJryXn4"},"atk":{"img":"https://i.imgur.com/0IZV8oF.gif","link":"https://www.youtube.com/watch?v=89OSNJryXn4"}},
- {"name":"輕快的音律","date":"2023/03/30","src":"流浪劇團箱子","colors":["橙","彩","黃","金"],"idle":{"img":"https://i.imgur.com/M2aVaIw.gif","link":"https://www.youtube.com/watch?v=eJdMI1DvGBk"},"atk":{"img":"https://i.imgur.com/du8L4R3.gif","link":"https://www.youtube.com/watch?v=eJdMI1DvGBk"}},
- {"name":"強烈文字","date":"2023/03/16","src":"賽斯提爾學院箱子","colors":["白","黑"],"idle":{"img":"https://i.imgur.com/TkTbS9m.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890217"},"atk":{"img":"https://i.imgur.com/yJPlyy5.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890217"}},
- {"name":"藍色漩渦","date":"2022/12/29","src":"冰凍之心箱子","colors":["藍","黑"],"idle":{"img":"https://i.imgur.com/L3dTDoQ.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889706"},"atk":{"img":"https://i.imgur.com/hiQUlSJ.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889706"}},
- {"name":"暴風雪","date":"2022/12/29","src":"冰凍之心箱子","colors":["白","藍"],"idle":{"img":"https://i.imgur.com/ur1DgMu.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889706"},"atk":{"img":"https://i.imgur.com/lSYIi6X.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889706"}},
- {"name":"雪花之花","date":"2022/12/08","src":"雪花慶典活動","colors":["白","藍"],"idle":{"img":"https://i.imgur.com/LjsCSjV.gif","link":""},"atk":{"img":"https://i.imgur.com/jx26xAW.gif","link":""}},
- {"name":"終極烈焰火海","date":"2022/11/03","src":"愛爾琳冒險日記 - 賽季1","colors":["藍","橙"],"idle":{"img":"https://i.imgur.com/WXXH2ez.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889319"},"atk":{"img":"https://i.imgur.com/D6XlEYi.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889319"}},
- {"name":"地獄之火","date":"2022/11/03","src":"愛爾琳冒險日記 - 賽季1","colors":["橙","紅"],"idle":{"img":"https://i.imgur.com/BNBiiyk.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889319"},"atk":{"img":"https://i.imgur.com/JYAqQEE.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889319"}},
- {"name":"華麗的光粉","date":"2022/11/03","src":"愛爾琳冒險日記 - 賽季1","colors":["粉","紫"],"idle":{"img":"https://i.imgur.com/LLU4HZa.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889319"},"atk":{"img":"https://i.imgur.com/meSLDz5.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889319"}},
- {"name":"月暈效應","date":"2022/10/20","src":"闇黑之月箱子","colors":["橙","金","黃"],"idle":{"img":"https://i.imgur.com/UbYUNss.gif","link":"https://luoqi.tiancity.com/homepage/event/2022/1019act/"},"atk":{"img":"https://i.imgur.com/Q7HUxg5.gif","link":"https://luoqi.tiancity.com/homepage/event/2022/1019act/"}},
- {"name":"萬聖節糖果","date":"2022/10/06","src":"爆裂南瓜萬聖節ontime","colors":["綠","黃","橙","金"],"idle":{"img":"https://i.imgur.com/YD7wP5v.gif","link":""},"atk":{"img":"https://i.imgur.com/6l0sjTg.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4888493"}},
- {"name":"萬聖節鬼魂","date":"2022/10/06","src":"爆裂南瓜萬聖節ontime","colors":["藍"],"idle":{"img":"https://i.imgur.com/lUYaU5C.gif","link":"https://m.blog.naver.com/PostView.nhn?blogId=delas_&logNo=222138811233&searchKeyword=마비노기%20할로윈%20고스트"},"atk":{"img":"https://i.imgur.com/nsuJjfj.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4888493"}},
- {"name":"雷擊伏特","date":"2022/09/22","src":"蔚藍海洋水手服箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/49iMC6m.gif","link":"https://home.gamer.com.tw/kea43291"},"atk":{"img":"https://i.imgur.com/tC6RRpF.gif","link":"https://home.gamer.com.tw/kea43291"}},
- {"name":"藍光閃電","date":"2022/09/22","src":"蔚藍海洋水手服箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/uQghqXg.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890090"},"atk":{"img":"https://i.imgur.com/pvpgJ7Y.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890090"}},
- {"name":"蔚藍海洋蝴蝶","date":"2022/09/22","src":"蔚藍海洋水手服箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/VziQbE4.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890090"},"atk":{"img":"https://i.imgur.com/57G0dCo.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4890090"}},
- {"name":"血腥掠擊","date":"2022/07/21","src":"殘酷黑鴉箱子","colors":["紅"],"idle":{"img":"https://i.imgur.com/oASuzLT.gif","link":"https://luoqi.tiancity.com/homepage/event/2022/0622act/"},"atk":{"img":"https://i.imgur.com/5peAShy.gif","link":"https://tw-event.beanfun.com/Mabinogi/EventAD/EventAD.aspx?EventADID=8675"}},
- {"name":"夢幻泡泡","date":"2022/06/09","src":"氣球慶典活動","colors":["紫","粉","彩"],"idle":{"img":"https://i.imgur.com/DDjCElH.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889869"},"atk":{"img":"https://i.imgur.com/n2d7SB7.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889869"}},
- {"name":"手裏劍掃射","date":"2022/05/12","src":"休閒科技箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/2DLahcC.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Shuriken_Storm)"},"atk":{"img":"https://i.imgur.com/eRtN05d.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Shuriken_Storm)"}},
- {"name":"稜鏡水晶","date":"2022/05/05","src":"琉璃鑲邊箱子","colors":["綠","藍","彩"],"idle":{"img":"https://i.imgur.com/fVHycDG.gif","link":""},"atk":{"img":"https://i.imgur.com/9PlDsc0.gif","link":""}},
- {"name":"稜鏡蝴蝶","date":"2022/05/05","src":"琉璃鑲邊箱子","colors":["彩","黃","綠","紫"],"idle":{"img":"https://i.imgur.com/gsWqv3K.gif","link":""},"atk":{"img":"https://i.imgur.com/SMR73wm.gif","link":""}},
- {"name":"清香咖啡豆","date":"2022/04/21","src":"古典貴族箱子","colors":["金"],"idle":{"img":"https://i.imgur.com/LckLL5p.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889747"},"atk":{"img":"https://i.imgur.com/z2HbxP5.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889747"}},
- {"name":"小鹿亂撞","date":"2022/03/24","src":"新瑪奇17周年：夜市活動","colors":["粉"],"idle":{"img":"https://i.imgur.com/EnA4omD.gif","link":""},"atk":{"img":"https://i.imgur.com/kPkNMD2.gif","link":""}},
- {"name":"神秘之輪","date":"2022/03/24","src":"王城武鬥家箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/09BXJRO.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889654"},"atk":{"img":"https://i.imgur.com/CP0qiCV.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889654"}},
- {"name":"紅光閃電","date":"2022/03/24","src":"王城武鬥家箱子","colors":["紅"],"idle":{"img":"https://i.imgur.com/vsrTSia.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889654"},"atk":{"img":"https://i.imgur.com/FXwJEWW.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889654"}},
- {"name":"星星碎片","date":"2022/02/10","src":"伊魯夏的簽到活動","colors":["藍"],"idle":{"img":"https://i.imgur.com/vwY9BUt.gif","link":"https://mabinogi.nexon.com/page/event/2021/0826_checkinsha/index.asp"},"atk":{"img":"https://i.imgur.com/nmFSHlO.gif","link":"https://mabinogi.nexon.com/page/event/2021/0826_checkinsha/index.asp"}},
- {"name":"夢魔","date":"2022/02/10","src":"伊魯夏的簽到活動","colors":["紫"],"idle":{"img":"https://i.imgur.com/H7ZgGsf.gif","link":""},"atk":{"img":"https://i.imgur.com/iTxNfEE.gif","link":""}},
- {"name":"雪花","date":"2022/02/10","src":"甜蜜美夢箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/nSjCwmA.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889619"},"atk":{"img":"https://i.imgur.com/64HYCbH.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889619"}},
- {"name":"暴風防護","date":"2022/02/10","src":"甜蜜美夢箱子","colors":["綠"],"idle":{"img":"https://i.imgur.com/8c0oWa2.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889619"},"atk":{"img":"https://i.imgur.com/Su6hgQH.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889619"}},
- {"name":"聖誕","date":"2022/02/10","src":"甜蜜美夢箱子","colors":["彩","橙","紅"],"idle":{"img":"https://i.imgur.com/mWMtiZz.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889619"},"atk":{"img":"https://i.imgur.com/6Eh7P1v.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889619"}},
- {"name":"甜蜜的足跡","date":"2022/02/10","src":"甜蜜美夢箱子","colors":["紅","橙"],"idle":{"img":"https://i.imgur.com/JdIMtdJ.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889619"},"atk":{"img":"https://i.imgur.com/xLQtCh0.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889619"}},
- {"name":"棉花糖雲朵","date":"2022/02/10","src":"甜蜜美夢箱子","colors":["粉"],"idle":{"img":"https://i.imgur.com/ANTBJ5e.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889619"},"atk":{"img":"https://i.imgur.com/bUmHexk.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889619"}},
- {"name":"元素的閃電","date":"2022/01/20","src":"元素支配者箱子","colors":["彩"],"idle":{"img":"https://i.imgur.com/Rp7ivuT.gif","link":"https://mabinogi.nexon.net/news/73588/elemental-harmony-box"},"atk":{"img":"https://i.imgur.com/Pvr5Rt9.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4890430"}},
- {"name":"元素的冰晶","date":"2022/01/20","src":"元素支配者箱子","colors":["白","彩"],"idle":{"img":"https://i.imgur.com/NKzlfBs.gif","link":"https://mabinogi.nexon.net/news/73588/elemental-harmony-box"},"atk":{"img":"https://i.imgur.com/LwKxabE.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4890430"}},
- {"name":"元素的火花","date":"2022/01/20","src":"元素支配者箱子","colors":["彩","紅"],"idle":{"img":"https://i.imgur.com/PQ5gnCy.gif","link":"https://mabinogi.nexon.net/news/73588/elemental-harmony-box"},"atk":{"img":"https://i.imgur.com/y38Vn5X.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4890430"}},
- {"name":"愛心","date":"2022/01/06","src":"請來買雪花雲朵活動","colors":["粉"],"idle":{"img":"https://i.imgur.com/9Ur33u3.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888702"},"atk":{"img":"https://i.imgur.com/bMMWcwJ.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888702"}},
- {"name":"絢爛葉片","date":"2021/11/18","src":"王城魔法師箱子","colors":["綠"],"idle":{"img":"https://i.imgur.com/hDkyYar.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Leaf_Splash)"},"atk":{"img":"https://i.imgur.com/2XuDeHx.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Leaf_Splash)"}},
- {"name":"銀河","date":"2021/11/18","src":"王城魔法師箱子","colors":["銀","彩","白"],"idle":{"img":"https://i.imgur.com/MPJvjge.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Galaxy)"},"atk":{"img":"https://i.imgur.com/XhYkugZ.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Galaxy)"}},
- {"name":"冬天之淚","date":"2021/12/09","src":"2021Freeseason活動","colors":["白","銀"],"idle":{"img":"https://i.imgur.com/cci86cE.gif","link":"https://mabinogi.nexon.com/page/event/2020/1203_coaching/index.asp"},"atk":{"img":"https://i.imgur.com/WZz73M3.gif","link":"https://mabinogi.nexon.com/page/event/2020/1203_coaching/index.asp"}},
- {"name":"黑色尖刺","date":"2021/10/21","src":"萬聖節狂歡箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/ed2WlpA.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888473"},"atk":{"img":"https://i.imgur.com/a4WsNL3.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888473"}},
- {"name":"魅惑的香氣","date":"2021/09/09","src":"布魯森薇拉箱子","colors":["黃","橙","金"],"idle":{"img":"https://i.imgur.com/voGSb0q.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889878"},"atk":{"img":"https://i.imgur.com/FnMUoCw.gif","link":"https://mabinogi.nexon.com/page/news/notice_view.asp?id=4889878"}},
- {"name":"花瓣風暴","date":"2021/07/29","src":"夏季樂園箱子","colors":["粉"],"idle":{"img":"https://i.imgur.com/NhKgcXQ.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888467"},"atk":{"img":"https://i.imgur.com/qJRWUZ1.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888467"}},
- {"name":"烈焰火海","date":"2021/07/29","src":"夏季樂園箱子","colors":["橙","紅"],"idle":{"img":"https://i.imgur.com/FjDSzml.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888467"},"atk":{"img":"https://i.imgur.com/2GhFPI3.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888467"}},
- {"name":"煙火","date":"2021/07/29","src":"夏季樂園箱子","colors":["橙","紅"],"idle":{"img":"https://i.imgur.com/6BFai7d.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889037"},"atk":{"img":"https://i.imgur.com/bRyQCFB.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889037"}},
- {"name":"疾風","date":"2021/07/29","src":"夏季樂園箱子","colors":["白","銀"],"idle":{"img":"https://i.imgur.com/BeEiL6f.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889037"},"atk":{"img":"https://i.imgur.com/GKUKatI.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4889037"}},
- {"name":"水之泡泡","date":"2021/07/15","src":"克諾斯海邊活動","colors":["藍"],"idle":{"img":"https://i.imgur.com/0oazqMU.gif","link":""},"atk":{"img":"https://i.imgur.com/K3Kz6sa.gif","link":""}},
- {"name":"入迷的旋律","date":"2021/07/15","src":"吟遊詩人浪漫箱子","colors":["橙","黃","金"],"idle":{"img":"https://i.imgur.com/YbHtOvb.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Marvelous_Melody)"},"atk":{"img":"https://i.imgur.com/EIYA0Ha.gif","link":"https://luoqi.tiancity.com/homepage/event/2021/0623act/p1.html"}},
- {"name":"金光閃閃","date":"2021/07/01","src":"愛爾琳雜貨的特別背包","colors":["金","橙","黃"],"idle":{"img":"https://i.imgur.com/pyOGvKv.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888984"},"atk":{"img":"https://i.imgur.com/vzQUeKh.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Golden_Strike)"}},
- {"name":"黑洞","date":"2021/06/17","src":"我的夢想是天文學家活動","colors":["黑","紫"],"idle":{"img":"https://i.imgur.com/vSxzQZ4.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Black_Hole)"},"atk":{"img":"https://i.imgur.com/zKOA8Nz.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Black_Hole)"}},
- {"name":"刀鋒","date":"2021/05/27","src":"護衛騎士的制服箱子","colors":["銀","白"],"idle":{"img":"https://i.imgur.com/auXzVMQ.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888864"},"atk":{"img":"https://i.imgur.com/bMg1ria.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888864"}},
- {"name":"寶石","date":"2021/04/22","src":"現代都會轉蛋","colors":["銀","白"],"idle":{"img":"https://i.imgur.com/03v7AAT.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888689"},"atk":{"img":"https://i.imgur.com/5XKjTTk.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888689"}},
- {"name":"色彩","date":"2021/04/08","src":"街頭塗鴉箱子","colors":["彩"],"idle":{"img":"https://i.imgur.com/oFPkoRz.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888774"},"atk":{"img":"https://i.imgur.com/VmcjUgF.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888774"}},
- {"name":"染料","date":"2021/04/08","src":"街頭塗鴉箱子","colors":["彩"],"idle":{"img":"https://i.imgur.com/WOtB8NO.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888774"},"atk":{"img":"https://i.imgur.com/qm3ZR56.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4888774"}},
- {"name":"閃電之焰","date":"2021/04/08","src":"街頭塗鴉箱子","colors":["紅","藍","橙"],"idle":{"img":"https://i.imgur.com/8DPEoJs.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4887973"},"atk":{"img":"https://i.imgur.com/nImv3Gn.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4887973"}},
- {"name":"彩虹星星","date":"2021/04/08","src":"街頭塗鴉箱子","colors":["紫","粉","彩"],"idle":{"img":"https://i.imgur.com/RCc7F75.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4887973"},"atk":{"img":"https://i.imgur.com/aPBd7WW.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4887973"}},
- {"name":"優雅蝴蝶","date":"2021/04/08","src":"街頭塗鴉箱子","colors":["紅","橙","黃","金","粉"],"idle":{"img":"https://i.imgur.com/D1sPtIm.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4887973"},"atk":{"img":"https://i.imgur.com/jNPwFOR.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4887973"}},
- {"name":"閃耀的泉水","date":"2021/03/11","src":"夢幻的獨角獸箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/i7seQq5.gif","link":"https://mabinogi.nexon.co.jp/notice/infoBoardContent.asp?ix=8073"},"atk":{"img":"https://i.imgur.com/mC0OWIi.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4890142"}},
- {"name":"夢幻霧氣","date":"2021/03/11","src":"夢幻的獨角獸箱子","colors":["粉"],"idle":{"img":"https://i.imgur.com/yG2SulJ.gif","link":"https://mabinogi.nexon.co.jp/notice/infoBoardContent.asp?ix=8073"},"atk":{"img":"https://i.imgur.com/XSPCthx.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4890142"}},
- {"name":"紅色骷髏","date":"2021/02/18","src":"向著拼圖奔跑吧!第二彈","colors":["紅","黑"],"idle":{"img":"https://i.imgur.com/Jrp9nNC.gif","link":"https://blog.naver.com/PostView.nhn?blogId=delas_&logNo=222018405133&categoryNo=38&parentCategoryNo=6&viewDate=&currentPage=&postListTopCurrentPage=&isAfterWrite=true"},"atk":{"img":"https://i.imgur.com/tahXWIW.gif","link":"https://mabinogi.fandom.com/ko/wiki/정령_형상변환_리큐르(붉은_해골)"}},
- {"name":"音符","date":"2021/01/21","src":"艾莉娜新風格箱子","colors":["橙","金","黃"],"idle":{"img":"https://i.imgur.com/Bws82WR.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4888591"},"atk":{"img":"https://i.imgur.com/3pcWuvS.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4888591"}},
- {"name":"冰柱","date":"2021/01/21","src":"艾莉娜新風格箱子","colors":["藍","白"],"idle":{"img":"https://i.imgur.com/g0xwr87.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4888591"},"atk":{"img":"https://i.imgur.com/euHTBma.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4888591"}},
- {"name":"碎片","date":"2021/01/21","src":"艾莉娜新風格箱子","colors":["彩","白","銀"],"idle":{"img":"https://i.imgur.com/Ywtb6P9.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fwiki.mabinogiworld.com%2Fview%2FSpirit_Transformation_Liqueur_%28Shard%29"},"atk":{"img":"https://i.imgur.com/pkeYFxy.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fm.blog.naver.com%2FPostView.nhn%3FblogId%3Ddelas_%26logNo%3D222139178722%26searchKeyword%3D%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%ED%8C%8C%ED%8E%B8"}},
- {"name":"可愛星星","date":"2021/01/07","src":"「與寵物一起」活動","colors":["粉","彩","黃","藍"],"idle":{"img":"https://i.imgur.com/sOPLcRO.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Ftw-event.beanfun.com%2FMabinogi%2FEventAD%2FEventAD.aspx%3FEventADID%3D7234"},"atk":{"img":"https://i.imgur.com/oTAqh54.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fwiki.mabinogiworld.com%2Fview%2FSpirit_Transformation_Liqueur_%28Lovely_Star%29"}},
- {"name":"黑色閃電","date":"2020/10/15","src":"黑暗主教箱子","colors":["黑","藍"],"idle":{"img":"https://i.imgur.com/RqU3GE9.gif","link":""},"atk":{"img":"https://i.imgur.com/OMict7M.gif","link":""}},
- {"name":"深淵力量","date":"2020/10/15","src":"黑暗主教箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/1rhnGOg.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fwiki.mabinogiworld.com%2Fview%2FSpirit_Transformation_Liqueur_%28Abyssal_Power%29"},"atk":{"img":"https://i.imgur.com/CcERFzk.gif","link":""}},
- {"name":"烏鴉羽毛","date":"2020/08/27","src":"烏鴉羽翼箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/VzhjhTQ.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.fandom.com%2Fko%2Fwiki%2F%EC%A0%95%EB%A0%B9_%ED%98%95%EC%83%81%EB%B3%80%ED%99%98_%EB%A6%AC%ED%81%90%EB%A5%B4%28%ED%81%AC%EB%A1%9C%EC%9A%B0_%ED%8E%98%EB%8D%94%EC%A6%88%29"},"atk":{"img":"https://i.imgur.com/kmF4WKm.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fblog.naver.com%2FPostView.nhn%3FblogId%3Dtkdwl08%26logNo%3D222115874041%26parentCategoryNo%3D%26categoryNo%3D16%26viewDate%3D%26isShowPopularPosts%3Dtrue%26from%3Dsearch"}},
- {"name":"白烏鴉","date":"2020/08/27","src":"烏鴉羽翼箱子","colors":["白"],"idle":{"img":"https://i.imgur.com/oHi6QtF.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4888057"},"atk":{"img":"https://i.imgur.com/wfJxxpk.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fm.blog.naver.com%2FPostView.nhn%3FblogId%3Dannaxanna%26logNo%3D222029166529%26searchKeyword%3D%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EC%A0%95%EB%A0%B9%20%ED%98%95%EC%83%81%EB%B3%80%ED%99%98%20%EB%A6%AC%ED%81%90%EB%A5%B4%28%ED%99%94%EC%9D%B4%ED%8A%B8%20%ED%81%AC%EB%A1%9C%EC%9A%B0%29"}},
- {"name":"黑烏鴉","date":"2020/08/27","src":"烏鴉羽翼箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/Skvn1IQ.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4888057"},"atk":{"img":"https://i.imgur.com/GNxYH7o.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fm.blog.naver.com%2FPostView.nhn%3FblogId%3Dtkdwl08%26logNo%3D222000052051%26searchKeyword%3D%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%B8%94%EB%9E%99%20%ED%81%AC%EB%A1%9C%EC%9A%B0"}},
- {"name":"花瓣","date":"2020/04/16","src":"優雅蓮花箱子","colors":["粉"],"idle":{"img":"https://i.imgur.com/KFBttVh.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4887695"},"atk":{"img":"https://i.imgur.com/vl28xG1.gif","link":""}},
- {"name":"光之粉末","date":"2020/04/16","src":"優雅蓮花箱子","colors":["藍"],"idle":{"img":"https://i.imgur.com/eCa3r0A.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fmabinogi.nexon.com%2Fpage%2Fnews%2Fevent_view.asp%3Fid%3D4887695"},"atk":{"img":"https://i.imgur.com/xHomr4Y.gif","link":"https://ref.gamer.com.tw/redir.php?url=https%3A%2F%2Fblog.naver.com%2FPostView.nhn%3FblogId%3Dpeter_pan79%26logNo%3D221718710748%26redirect%3DDlog%26widgetTypeCall%3Dtrue%26directAccess%3Dfalse"}},
- {"name":"黑霧","date":"2020/03/26","src":"幽冥使者封印箱子","colors":["黑"],"idle":{"img":"https://i.imgur.com/nC7qImz.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4887935"},"atk":{"img":"https://i.imgur.com/PcrrdbX.gif","link":"https://mabinogi.nexon.com/page/news/event_view.asp?id=4887935"}},
- {"name":"金光","date":"2019/12/05","src":"精靈武器改版紀念活動","colors":["金","黃"],"idle":{"img":"https://wiki.mabinogiworld.com/images/1/14/Spirit_Transformation_Liqueur_%28Golden%29_Effect.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Golden)"},"atk":{"img":"https://wiki.mabinogiworld.com/images/4/4b/Spirit_Transformation_Liqueur_%28Golden%29_Critical.gif","link":"https://wiki.mabinogiworld.com/view/Spirit_Transformation_Liqueur_(Golden)"}}
-];
-// ▲▲ DATA 結束
+/* 資料放在 data.js；這個檔案只有程式。管理模式：網址後面加 ?admin */
 const ADMIN=location.search.includes("admin");
-let D=JSON.parse(JSON.stringify(DATA));
-try{localStorage.removeItem("fx_work")}catch(e){}
-let stale=false;
-if(ADMIN){try{const t=JSON.parse(localStorage.getItem("fx_work2")||"null");
-  if(t){if(t.base===JSON.stringify(DATA))D=t.work;
-    else if(JSON.stringify(t.work)===t.base)localStorage.removeItem("fx_work2");
+const PAL=["紅","橙","黃","綠","藍","紫","粉","棕","白","黑","彩"];
+const COLORS={紅:"#e53935",橙:"#fb8c00",黃:"#fdd835",綠:"#43a047",藍:"#1e88e5",紫:"#8e24aa",粉:"#f48fb1",棕:"#8d5a2b",白:"#fafafa",黑:"#212121",彩:"linear-gradient(135deg,#f44336,#ffeb3b,#4caf50,#2196f3,#9c27b0)"};
+const HINT={黃:"含金色",白:"含銀色"};
+const CMAP={金:"黃",銀:"白",灰:"白"};
+const LANG={cn:"中",jp:"日",kr:"韓",en:"美"},LANGF={cn:"中國",jp:"日本",kr:"韓國",en:"美國"};
+const $=s=>document.querySelector(s),PAGE=30;
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const getP=k=>{try{return localStorage.getItem(k)}catch(e){return null}},setP=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const clone=x=>JSON.parse(JSON.stringify(x));
+const normColors=a=>{const s=new Set((a||[]).map(c=>CMAP[c]||c));return PAL.filter(c=>s.has(c))};
+const norm=e=>Object.assign({},e,{colors:normColors(e.colors)});
+const HAVE=typeof DATA!=="undefined";
+const DATA0=(HAVE?DATA:[]).map(norm);
+try{["fx_work","fx_work2"].forEach(k=>localStorage.removeItem(k))}catch(e){}
+let D=clone(DATA0),stale=false;
+if(ADMIN){try{const t=JSON.parse(getP("fx_work3")||"null");
+  if(t){if(t.base===JSON.stringify(DATA0))D=t.work;
+    else if(JSON.stringify(t.work)===t.base)localStorage.removeItem("fx_work3");
     else{D=t.work;stale=true}}}catch(e){}}
-/* ===== 以下不用改 ===== */
-const COLORS={紅:"#e53935",橙:"#fb8c00",黃:"#fdd835",綠:"#43a047",藍:"#1e88e5",紫:"#8e24aa",粉:"#f48fb1",白:"#fafafa",黑:"#212121",金:"#d4af37",銀:"#b0b7c3",彩:"linear-gradient(135deg,#f44336,#ffeb3b,#4caf50,#2196f3,#9c27b0)"};
-const $=s=>document.querySelector(s), PAGE=24;
-let selC=new Set(), shown=PAGE, list=[];
-const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let FAV=new Set();try{FAV=new Set(JSON.parse(getP("fx_fav")||"[]"))}catch(e){}
+const key=d=>d.name+"|"+(d.date||"");
 
-function refreshSrc(){const cur=$("#src").value,L=[...new Set(D.map(d=>d.src))].filter(Boolean).map(x=>`<option>${esc(x)}</option>`).join("");
-  $("#src").innerHTML='<option value="">全部出處</option>'+L;$("#src").value=cur;$("#srcs").innerHTML=L}
-refreshSrc();
-Object.keys(COLORS).forEach(c=>{
-  const b=document.createElement("span");b.className="chip";b.style.cssText="border:1px solid var(--bd);cursor:pointer";
-  b.innerHTML=`<i style="background:${COLORS[c]}"></i>${c}`;
-  b.onclick=()=>{selC.has(c)?selC.delete(c):selC.add(c);b.classList.toggle("on");shown=PAGE;render()};
-  $("#colors").append(b);
-});
+/* ===== 狀態（同步到網址，方便分享） ===== */
+const S={q:"",colors:new Set(),src:"",sort:"new",all:false,group:true,tw:"tw",tr:"",fav:false,sz:getP("fx_sz")||"m"};
+function readURL(){const p=new URLSearchParams(location.search);
+  S.q=p.get("q")||"";S.colors=new Set((p.get("c")||"").split(",").filter(c=>PAL.includes(c)));
+  S.src=p.get("src")||"";S.sort=["old","name"].includes(p.get("sort"))?p.get("sort"):"new";
+  S.all=p.get("all")==="1";S.group=p.get("g")!=="0";S.tw=["all","no"].includes(p.get("tw"))?p.get("tw"):"tw";
+  S.tr=Object.keys(LANG).includes(p.get("tr"))?p.get("tr"):"";S.fav=p.get("fav")==="1";
+  const z=p.get("sz");if(["s","m","l"].includes(z))S.sz=z}
+function urlOf(admin){const p=new URLSearchParams();
+  if(S.q)p.set("q",S.q);if(S.colors.size)p.set("c",[...S.colors].join(","));if(S.src)p.set("src",S.src);
+  if(S.sort!=="new")p.set("sort",S.sort);if(S.all)p.set("all","1");if(!S.group)p.set("g","0");
+  if(S.tw!=="tw")p.set("tw",S.tw);if(S.tr)p.set("tr",S.tr);if(S.fav)p.set("fav","1");if(S.sz!=="m")p.set("sz",S.sz);
+  if(admin&&ADMIN)p.set("admin","");
+  const s=p.toString().replace("admin=","admin");return location.pathname+(s?"?"+s:"")}
+function writeURL(push){try{history[push?"pushState":"replaceState"](null,"",urlOf(true))}catch(e){}}
+function syncControls(){
+  $("#q").value=S.q;$("#sort").value=S.sort;$("#twf").value=S.tw;$("#trl").value=S.tr;$("#all").checked=S.all;$("#grp").checked=S.group;
+  $("#src").value=S.src;
+  document.querySelectorAll("#colors .chip").forEach(c=>c.classList.toggle("on",S.colors.has(c.dataset.c)));
+  setSz(S.sz,true);favBtn()}
+function favBtn(){$("#favb").textContent=(S.fav?"♥":"♡")+" 只看收藏"+(FAV.size?` (${FAV.size})`:"");$("#favb").classList.toggle("on",S.fav)}
 
-function cell(label,o){
-  o=o||{};
+/* ===== 篩選與排序 ===== */
+function hay(d){return (d.name+" "+(d.src||"")+" "+Object.values(d.tr||{}).join(" ")).toLowerCase()}
+function matchBase(d){
+  if(S.q&&!hay(d).includes(S.q.toLowerCase()))return false;
+  if(S.src&&d.src!==S.src)return false;
+  if(S.fav&&!FAV.has(key(d)))return false;
+  if(S.colors.size){const cs=d.colors||[],a=[...S.colors];if(!(S.all?a.every(c=>cs.includes(c)):a.some(c=>cs.includes(c))))return false}
+  return true}
+const twOK=d=>S.tw==="all"||(S.tw==="tw"?d.tw!==false:d.tw===false);
+let list=[],units=[],G=true,ri=0,cards=0;
+function refreshSrc(){const L=[...new Set(D.map(d=>d.src))].filter(Boolean).map(x=>`<option>${esc(x)}</option>`).join("");
+  $("#src").innerHTML='<option value="">全部出處</option>'+L;$("#src").value=S.src;S.src=$("#src").value;$("#srcs").innerHTML=L}
+
+/* ===== 卡片 ===== */
+const ZM='<button class="zm" title="放大">⛶</button>';
+function cell(label,o){o=o||{};
   const inner=o.img?`<img loading="lazy" decoding="async" src="${esc(o.img)}">`:"尚未放圖";
-  return `<div class="cell"><b>${label}</b><div class="box" data-full="${esc(o.img)}">${inner}${o.img?`<button class="zm" title="放大">⛶</button>`:""}</div>`+
-         (o.link?`<a href="${esc(o.link)}" target="_blank" rel="noopener">圖源</a>`:"")+`</div>`;
-}
+  return `<div class="cell"><b>${label}</b><div class="box" data-full="${esc(o.img)}">${inner}${o.img?ZM:""}</div>`+
+    (o.link?`<a href="${esc(o.link)}" target="_blank" rel="noopener">圖源</a>`:"")+`</div>`}
 function vcell(label,v,a,b){
   if(!v.url)return `<div class="cell"><b>${label}</b><div class="box">尚未放影片</div></div>`;
-  return `<div class="cell"><b>${label}</b><div class="box"><video muted playsinline preload="none" data-src="${esc(v.url)}" data-a="${a}" data-b="${b}" style="width:100%;height:100%;object-fit:contain"></video><button class="zm" title="放大">⛶</button></div>`+
-    (v.link?`<a href="${esc(v.link)}" target="_blank" rel="noopener">圖源</a>`:"")+`</div>`;
-}
+  return `<div class="cell"><b>${label}</b><div class="box"><video muted playsinline preload="none" data-src="${esc(v.url)}" data-a="${a}" data-b="${b}" style="width:100%;height:100%;object-fit:contain"></video>${ZM}</div>`+
+    (v.link?`<a href="${esc(v.link)}" target="_blank" rel="noopener">圖源</a>`:"")+`</div>`}
+function pair(d){const v=d.video;
+  return v&&v.url?vcell("待機",v,v.start||0,v.cut||0)+vcell("攻擊",v,v.cut||0,v.end||0):cell("待機",d.idle)+cell("攻擊",d.atk)}
+function trLine(d){const t=d.tr||{};let s="";
+  if(S.tr&&t[S.tr])s+=`<div class="tr">${LANG[S.tr]}　${esc(t[S.tr])}</div>`;
+  if(S.q){const q=S.q.toLowerCase();if(!(d.name+(d.src||"")).toLowerCase().includes(q)){
+    const k=Object.keys(LANG).find(k=>t[k]&&t[k].toLowerCase().includes(q));
+    if(k&&k!==S.tr)s+=`<div class="tr">符合：${LANGF[k]}版 ${esc(t[k])}</div>`}}
+  return s}
+function cardHTML(d){
+  const i=ADMIN?D.indexOf(d):-1,f=FAV.has(key(d));
+  return `<div class="card"><button class="fv${f?" on":""}" data-k="${esc(key(d))}" title="加入／取消收藏">${f?"♥":"♡"}</button>`+
+    `<h2>${esc(d.name)}${d.tw===false?'<span class="bd">尚未推出</span>':""}</h2>${trLine(d)}`+
+    (G?"":`<div class="meta">${d.date?`<div>${esc(d.date)}</div>`:""}${d.src?`<div>${esc(d.src)}</div>`:""}</div>`)+
+    `<div class="pair">${pair(d)}</div>`+
+    (ADMIN?`<div class="qcw">${PAL.map(c=>`<span class="qc${(d.colors||[]).includes(c)?" on":""}" data-i="${i}" data-c="${c}" title="${c}${HINT[c]?"（"+HINT[c]+"）":""}" style="background:${COLORS[c]}"></span>`).join("")}</div>`+
+      `<div class="adm"><button data-e="${i}">編輯</button><button data-x="${i}">刪除</button><button data-gp="${i}" title="把這張的顏色套用到同一組">同組套用</button></div>`
+     :`<div class="dots">${(d.colors||[]).map(c=>`<i title="${c}" style="background:${COLORS[c]||"#888"}"></i>`).join("")}</div>`)+`</div>`}
+function unitHTML(u){
+  if(!G)return cardHTML(u);
+  return `<section class="grp"><div class="gh"><span class="gd">${esc(u.date||"（未標示日期）")}</span><span class="gs">${esc(u.src||(u.items[0].tw===false?"尚未在台灣推出":"（未標示出處）"))}</span></div><div class="grid">${u.items.map(cardHTML).join("")}</div></section>`}
+function buildChunk(target){let h="";
+  while(ri<units.length&&cards<target){const u=units[ri++];h+=unitHTML(u);cards+=G?u.items.length:1}
+  return h}
+function moreState(){const m=$("#more");m.textContent=ri<units.length?"載入中…":(list.length>PAGE?"— 已經到底了 —":"");mo.unobserve(m);mo.observe(m)}
+function loadMore(){if(ri>=units.length)return;
+  $("#grid").insertAdjacentHTML("beforeend",buildChunk(cards+PAGE));
+  document.querySelectorAll("video[data-a]").forEach(v=>io.observe(v));moreState()}
+const mo=new IntersectionObserver(es=>{if(es[0].isIntersecting)loadMore()},{rootMargin:"800px"});
+function render(){
+  const so=S.sort;
+  list=D.filter(d=>matchBase(d)&&twOK(d));
+  list.sort((a,b)=>so==="name"?a.name.localeCompare(b.name,"zh-Hant"):so==="old"?(a.date||"").localeCompare(b.date||""):(b.date||"").localeCompare(a.date||""));
+  G=S.group&&so!=="name";
+  if(G){const m=new Map();list.forEach(d=>{const k=(d.date||"")+"|"+(d.src||"");if(!m.has(k))m.set(k,{date:d.date,src:d.src,items:[]});m.get(k).items.push(d)});units=[...m.values()]}
+  else units=list;
+  ri=0;cards=0;
+  $("#count").textContent=`（${list.length} 筆）`;
+  $("#grid").className=G?"":"grid";
+  $("#grid").innerHTML=buildChunk(PAGE)||(HAVE?'<p style="text-align:center;color:var(--sub)">找不到符合的特效</p>':'<p style="text-align:center;color:var(--ac)">找不到 data.js。請確認 data.js 和這個檔案放在同一個資料夾。</p>');
+  document.querySelectorAll("video[data-a]").forEach(v=>io.observe(v));
+  const hid=S.tw==="tw"&&(S.q||S.colors.size||S.src)?D.filter(d=>d.tw===false&&matchBase(d)).length:0;
+  $("#note").innerHTML=hid?`另有 ${hid} 筆尚未在台灣推出的符合　<button id="shw">顯示</button>`:"";
+  moreState();favBtn()}
+
+/* ===== 影片分段循環、放大 ===== */
 const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
   if(e.isIntersecting){if(!v.src){v.src=v.dataset.src;v.addEventListener("loadedmetadata",()=>{v.currentTime=+v.dataset.a});v.addEventListener("error",()=>{v.parentNode.textContent="影片無法載入"})}v.play().catch(()=>{})}else v.pause()}),{rootMargin:"150px"});
 setInterval(()=>document.querySelectorAll("video[data-a]").forEach(v=>{
   if(v.paused||!v.duration)return;const a=+v.dataset.a,b=+v.dataset.b||v.duration;
   if(v.currentTime>=b-0.03||v.currentTime<a-0.3)v.currentTime=a}),40);
-function pair(d){const v=d.video;
-  return v&&v.url?vcell("待機",v,v.start||0,v.cut||0)+vcell("攻擊",v,v.cut||0,v.end||0):cell("待機",d.idle)+cell("攻擊",d.atk)}
-let rendered=0;
-function cardHTML(d){return `<div class="card"><h2>${esc(d.name)}</h2>
-    <div class="meta">${d.date?`<div>${esc(d.date)}</div>`:""}${d.src?`<div>${esc(d.src)}</div>`:""}</div>
-    <div class="pair">${pair(d)}</div>
-    ${ADMIN?`<div class="adm"><button data-e="${D.indexOf(d)}">編輯</button><button data-x="${D.indexOf(d)}">刪除</button></div>`:""}
-    <div class="dots">${(d.colors||[]).map(c=>`<i title="${c}" style="background:${COLORS[c]||"#888"}"></i>`).join("")}</div></div>`}
-function moreState(){$("#more").textContent=rendered<list.length?"載入中…":(list.length>PAGE?"— 已經到底了 —":"");mo.unobserve($("#more"));mo.observe($("#more"))}
-function loadMore(){if(rendered>=list.length)return;shown=rendered+PAGE;
-  $("#grid").insertAdjacentHTML("beforeend",list.slice(rendered,shown).map(cardHTML).join(""));
-  rendered=Math.min(shown,list.length);
-  document.querySelectorAll("video[data-a]").forEach(v=>io.observe(v));moreState()}
-const mo=new IntersectionObserver(es=>{if(es[0].isIntersecting)loadMore()},{rootMargin:"800px"});
-function render(){
-  const q=$("#q").value.trim().toLowerCase(), s=$("#src").value, so=$("#sort").value;
-  list=D.filter(d=>(!q||(d.name+d.src).toLowerCase().includes(q))&&(!s||d.src===s)&&(!selC.size||([...selC][$("#all").checked?"every":"some"](c=>(d.colors||[]).includes(c)))));
-  list.sort((a,b)=>so==="name"?a.name.localeCompare(b.name,"zh-Hant"):so==="old"?(a.date||"").localeCompare(b.date||""):(b.date||"").localeCompare(a.date||""));
-  $("#count").textContent=`（${list.length} 筆）`;
-  $("#grid").innerHTML=list.slice(0,shown).map(cardHTML).join("")||'<p style="text-align:center;color:var(--sub)">找不到符合的特效</p>';
-  rendered=Math.min(shown,list.length);moreState();
-  document.querySelectorAll("video[data-a]").forEach(v=>io.observe(v));
-}
-$("#grid").onclick=e=>{
-  const be=e.target.closest("[data-e]"),bx=e.target.closest("[data-x]");
-  if(be)return openForm(+be.dataset.e);
-  if(bx){const i=+bx.dataset.x;if(confirm(`確定刪除「${D[i].name}」？`)){D.splice(i,1);saveWork();refreshSrc();render();bar()}return}
-  const b=e.target.closest(".box");if(!b)return;
-  openLB(b)};
 function openLB(b){const v=b.querySelector("video"),c=$("#lbc");
   if(v){c.innerHTML=`<video muted playsinline autoplay data-a="${v.dataset.a}" data-b="${v.dataset.b}" src="${v.src||v.dataset.src}"></video>`;
     const x=c.firstChild;x.addEventListener("loadedmetadata",()=>{x.currentTime=+x.dataset.a;x.play().catch(()=>{})})}
-  else if(b.dataset.full)c.innerHTML=`<img src="${b.dataset.full}">`;
-  else return;
+  else if(b.dataset.full)c.innerHTML=`<img src="${b.dataset.full}">`;else return;
   $("#lb").classList.add("on")}
 function closeLB(){$("#lb").classList.remove("on");$("#lbc").innerHTML=""}
 $("#lb").onclick=e=>{if(e.target.id!=="lbc"&&e.target.tagName!=="VIDEO"&&e.target.tagName!=="IMG")closeLB()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLB()});
-["q","src","sort","all"].forEach(id=>$("#"+id).addEventListener("input",()=>{shown=PAGE;render()}));
 
-if(!location.search.includes("admin"))$("#add").style.display="none";
-$("#add").onclick=()=>openForm(-1);
-if(ADMIN)$("#bar").style.display="flex";
+/* ===== 管理模式：存檔 ===== */
+function saveWork(){try{localStorage.setItem("fx_work3",JSON.stringify({base:JSON.stringify(DATA0),work:D}))}catch(e){}}
+function bar(){if(ADMIN)$("#bt").textContent=stale?"⚠ 網站資料已更新，但這台瀏覽器還存著舊版的修改。要用最新資料請按「放棄修改」（你的修改會消失）":JSON.stringify(D)!==JSON.stringify(DATA0)?"⚠ 有尚未匯出的修改（只存在這台瀏覽器，匯出貼回 data.js 後才會公開）":"目前與網站資料相同"}
+
+/* ===== 點擊事件 ===== */
+$("#grid").onclick=e=>{const t=e.target;
+  const fv=t.closest(".fv");if(fv){const k=fv.dataset.k;FAV.has(k)?FAV.delete(k):FAV.add(k);setP("fx_fav",JSON.stringify([...FAV]));
+    fv.classList.toggle("on",FAV.has(k));fv.textContent=FAV.has(k)?"♥":"♡";favBtn();return}
+  const qc=t.closest(".qc");if(qc){const d=D[+qc.dataset.i],c=qc.dataset.c,s=new Set(d.colors||[]);s.has(c)?s.delete(c):s.add(c);
+    d.colors=PAL.filter(x=>s.has(x));qc.classList.toggle("on",s.has(c));saveWork();bar();return}
+  const gp=t.closest("[data-gp]");if(gp){const d=D[+gp.dataset.gp];let n=0;D.forEach(o=>{if(o!==d&&o.date===d.date&&o.src===d.src){o.colors=[...(d.colors||[])];n++}});
+    saveWork();bar();render();gp.textContent=`已套用到 ${n} 筆`;return}
+  const be=t.closest("[data-e]"),bx=t.closest("[data-x]");
+  if(be)return openForm(+be.dataset.e);
+  if(bx){const i=+bx.dataset.x;if(confirm(`確定刪除「${D[i].name}」？`)){D.splice(i,1);saveWork();refreshSrc();render();bar()}return}
+  const b=t.closest(".box");if(b)openLB(b)};
+$("#note").onclick=e=>{if(e.target.id==="shw"){S.tw="all";syncControls();writeURL(true);render()}};
+
+/* ===== 控制項 ===== */
+$("#q").oninput=()=>{S.q=$("#q").value.trim();writeURL(false);render()};
+[["src","src"],["sort","sort"],["twf","tw"],["trl","tr"]].forEach(([id,k])=>$("#"+id).onchange=()=>{S[k]=$("#"+id).value;writeURL(true);render()});
+$("#all").onchange=()=>{S.all=$("#all").checked;writeURL(true);render()};
+$("#grp").onchange=()=>{S.group=$("#grp").checked;writeURL(true);render()};
+$("#favb").onclick=()=>{S.fav=!S.fav;writeURL(true);render()};
+PAL.forEach(c=>{const b=document.createElement("span");b.className="chip";b.dataset.c=c;
+  b.title=c+(HINT[c]?"（"+HINT[c]+"）":"");
+  b.innerHTML=`<i style="background:${COLORS[c]}"></i>${c}${HINT[c]?`<small>${HINT[c]}</small>`:""}`;
+  b.onclick=()=>{S.colors.has(c)?S.colors.delete(c):S.colors.add(c);b.classList.toggle("on");writeURL(true);render()};
+  $("#colors").append(b)});
+$("#cpl").onclick=()=>{const u=location.origin+urlOf(false);
+  const ok=()=>{$("#cpl").textContent="✔ 已複製";setTimeout(()=>$("#cpl").textContent="🔗 複製連結",1500)};
+  if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,()=>prompt("複製這個連結",u));else prompt("複製這個連結",u)};
+window.addEventListener("popstate",()=>{readURL();syncControls();render()});
+
+/* ===== 外觀設定 ===== */
+const SZ={s:1,m:1.15,l:1.3},root=document.documentElement;
+function setFs(k){if(!SZ[k])k="m";root.style.setProperty("--s",SZ[k]);document.querySelectorAll("#fsSeg button").forEach(b=>b.classList.toggle("on",b.dataset.fs===k));setP("fx_fs",k)}
+function setSz(k,quiet){if(!["s","m","l"].includes(k))k="m";S.sz=k;root.dataset.sz=k;document.querySelectorAll("#szSeg button").forEach(b=>b.classList.toggle("on",b.dataset.sz===k));setP("fx_sz",k);if(!quiet)writeURL(false)}
+function setTh(t){root.dataset.theme=t;$("#th").textContent=t==="dark"?"☀ 亮色":"🌙 暗色";setP("fx_th",t)}
+$("#fsSeg").onclick=e=>{const b=e.target.closest("[data-fs]");if(b)setFs(b.dataset.fs)};
+$("#szSeg").onclick=e=>{const b=e.target.closest("[data-sz]");if(b)setSz(b.dataset.sz)};
+$("#th").onclick=()=>setTh(root.dataset.theme==="dark"?"light":"dark");
+
+/* ===== 管理模式：新增／編輯表單 ===== */
 const selForm=new Set();let editIdx=-1;
-function drawCols(){$("#f_colors").innerHTML=Object.keys(COLORS).map(c=>`<span class="chip${selForm.has(c)?" on":""}" data-c="${c}" style="border:1px solid var(--bd);cursor:pointer"><i style="background:${COLORS[c]}"></i>${c}</span>`).join("")}
-function setCols(a){selForm.clear();a.forEach(c=>selForm.add(c));drawCols()}
+function drawCols(){$("#f_colors").innerHTML=PAL.map(c=>`<span class="chip${selForm.has(c)?" on":""}" data-c="${c}"><i style="background:${COLORS[c]}"></i>${c}${HINT[c]?`<small>${HINT[c]}</small>`:""}</span>`).join("")}
+function setCols(a){selForm.clear();normColors(a).forEach(c=>selForm.add(c));drawCols()}
 $("#f_colors").onclick=e=>{const c=e.target.closest("[data-c]");if(!c)return;const k=c.dataset.c;selForm.has(k)?selForm.delete(k):selForm.add(k);drawCols()};
-function saveWork(){try{localStorage.setItem("fx_work2",JSON.stringify({base:JSON.stringify(DATA),work:D}))}catch(e){}}
-function bar(){if(ADMIN)$("#bt").textContent=stale?"⚠ 網站資料已更新，但這台瀏覽器還存著舊版的修改。要用最新網站資料請按「放棄修改」（你的修改會消失）":JSON.stringify(D)!==JSON.stringify(DATA)?"⚠ 有尚未匯出的修改（只存在這台瀏覽器，匯出貼回網站後才會公開）":"目前與網站資料相同"}
-function openForm(i){editIdx=i;const d=i>=0?D[i]:{},v=d.video||{},a=d.idle||{},b=d.atk||{};
+function openForm(i){editIdx=i;const d=i>=0?D[i]:{},v=d.video||{},a=d.idle||{},b=d.atk||{},t=d.tr||{};
   const set=(k,x)=>$("#f_"+k).value=x==null?"":x;
   set("name",d.name);set("date",d.date);set("src",d.src);set("v",v.url);set("vl",v.link);set("cut",v.cut);set("i",a.img);set("il",a.link);set("a",b.img);set("al",b.link);
+  set("tcn",t.cn);set("tjp",t.jp);set("tkr",t.kr);set("ten",t.en);$("#f_tw").checked=d.tw===false;
   setCols(d.colors||[]);$("#f_v").oninput();$("#pvmsg").textContent="";
   $("#dh").textContent=i>=0?"編輯特效":"新增特效";$("#dlg").showModal()}
+$("#add").onclick=()=>openForm(-1);
 $("#save").onclick=()=>{const v=id=>$("#f_"+id).value.trim();
   if(!v("name")){alert("請填名稱");return}
-  const old=editIdx>=0?D[editIdx]:{},e={name:v("name"),date:v("date"),src:v("src"),colors:[...selForm]};
+  const old=editIdx>=0?D[editIdx]:{},e={name:v("name"),date:v("date"),src:v("src"),colors:PAL.filter(c=>selForm.has(c))};
+  if($("#f_tw").checked)e.tw=false;
+  const tr={};[["cn","tcn"],["jp","tjp"],["kr","tkr"],["en","ten"]].forEach(([k,f])=>{if(v(f))tr[k]=v(f)});if(Object.keys(tr).length)e.tr=tr;
   if(v("v"))e.video=Object.assign({},old.video,{url:v("v"),link:v("vl"),cut:+v("cut")||0});
   else{e.idle={img:v("i"),link:v("il")};e.atk={img:v("a"),link:v("al")}}
   editIdx>=0?D[editIdx]=e:D.unshift(e);
   saveWork();$("#pv").pause();$("#dlg").close();refreshSrc();render();bar()};
-$("#exp").onclick=()=>{$("#out2").value="const DATA = [\n"+D.map(e=>" "+JSON.stringify(e)).join(",\n")+"\n];";$("#dlg2").showModal()};
-$("#cp2").onclick=()=>{$("#out2").select();document.execCommand("copy")};
-$("#x2").onclick=()=>$("#dlg2").close();
-$("#rst").onclick=()=>{if(confirm("放棄這台瀏覽器上所有未匯出的修改，回到網站目前的資料？")){try{localStorage.removeItem("fx_work2")}catch(e){}stale=false;D=JSON.parse(JSON.stringify(DATA));refreshSrc();render();bar()}};
-bar(); $("#x").onclick=()=>{$("#pv").pause();$("#dlg").close()};
+$("#x").onclick=()=>{$("#pv").pause();$("#dlg").close()};
 $("#pv").onerror=()=>{$("#pvmsg").textContent="⚠ 影片載入失敗：網址可能不是影片檔本身，或官方圖床不允許外部網頁引用。"};
 $("#pv").onloadedmetadata=()=>{$("#pvmsg").textContent=`✔ 載入成功，影片長度 ${$("#pv").duration.toFixed(1)} 秒`};
 $("#f_v").oninput=()=>{$("#pvmsg").textContent="";const u=$("#f_v").value.trim();$("#pv").style.display=u?"block":"none";u?$("#pv").src=u:$("#pv").removeAttribute("src");if(u)$("#pv").play().catch(()=>{})};
@@ -461,43 +335,55 @@ $("#setcut").onclick=()=>{$("#f_cut").value=$("#pv").currentTime.toFixed(2)};
 function hsv(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;
   if(d){h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,M?d/M:0,M]}
 function cname(h,s,v){
-  if(v<.45)return null; if(s<.12&&v>.85)return"白"; if(s<.25)return null;
-  if(h>=345||h<15)return s>.55?"紅":"粉"; if(h<38)return"橙"; if(h<50)return s>.45?"金":"黃";
-  if(h<70)return"黃"; if(h<165)return"綠"; if(h<255)return"藍"; if(h<300)return"紫"; return"粉"}
-async function detect(){
-  const v=$("#pv"),m=$("#pvmsg");
+  if(v<.35)return null;if(s<.12&&v>.85)return"白";if(s<.25)return null;
+  if(h>=345||h<15)return s>.55?"紅":"粉";if(h<38)return v<.7?"棕":"橙";if(h<70)return"黃";
+  if(h<165)return"綠";if(h<255)return"藍";if(h<300)return"紫";return"粉"}
+async function detect(){const v=$("#pv"),m=$("#pvmsg");
   if(!v.duration){m.textContent="請先載入影片";return}
   m.textContent="偵測中…";v.pause();
   const W=64,H=64,N=12,c=document.createElement("canvas");c.width=W;c.height=H;
   const x=c.getContext("2d",{willReadFrequently:true}),F=[];
-  try{for(let i=0;i<N;i++){
-    v.currentTime=v.duration*(i+.5)/N;
-    await new Promise(r=>v.addEventListener("seeked",r,{once:true}));
-    x.drawImage(v,0,0,W,H);F.push(x.getImageData(0,0,W,H).data)}
+  try{for(let i=0;i<N;i++){v.currentTime=v.duration*(i+.5)/N;await new Promise(r=>v.addEventListener("seeked",r,{once:true}));x.drawImage(v,0,0,W,H);F.push(x.getImageData(0,0,W,H).data)}
   }catch(e){m.textContent="⚠ 官方影片不允許網頁讀取畫面，請用上方「選本機影片」（先把 mp4 下載到電腦）再偵測。";return}
   const cnt={};let tot=0;
   for(let p=0;p<W*H;p++){const i=p*4;let ch=0,best=-1,bf=0;
     for(let f=0;f<N;f++){const b=F[f][i]+F[f][i+1]+F[f][i+2];if(b>best){best=b;bf=f}
       if(f)ch=Math.max(ch,Math.abs(F[f][i]-F[f-1][i])+Math.abs(F[f][i+1]-F[f-1][i+1])+Math.abs(F[f][i+2]-F[f-1][i+2]))}
-    if(ch<90)continue;
-    const n=cname(...hsv(F[bf][i],F[bf][i+1],F[bf][i+2]));if(n){cnt[n]=(cnt[n]||0)+1;tot++}}
+    if(ch<90)continue;const n=cname(...hsv(F[bf][i],F[bf][i+1],F[bf][i+2]));if(n){cnt[n]=(cnt[n]||0)+1;tot++}}
   const res=Object.entries(cnt).filter(([,k])=>k>=tot*.18).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]);
-  setCols(res);
-  m.textContent=res.length?`✔ 偵測到：${res.join("、")}（僅供參考，可自行修改）`:"沒偵測到明顯的顏色，請手動填寫";
-}
+  setCols(res);m.textContent=res.length?`✔ 偵測到：${res.join("、")}（僅供參考，可自行修改）`:"沒偵測到明顯的顏色，請手動填寫"}
 $("#det").onclick=detect;
-$("#f_file").onchange=e=>{const f=e.target.files[0];if(!f)return;
-  const v=$("#pv");v.style.display="block";v.addEventListener("loadedmetadata",()=>detect(),{once:true});v.src=URL.createObjectURL(f)};
+$("#f_file").onchange=e=>{const f=e.target.files[0];if(!f)return;const v=$("#pv");v.style.display="block";v.addEventListener("loadedmetadata",()=>detect(),{once:true});v.src=URL.createObjectURL(f)};
 
-const SZ={s:1,m:1.15,l:1.3},root=document.documentElement;
-const getP=k=>{try{return localStorage.getItem(k)}catch(e){return null}},setP=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-function setFs(k){if(!SZ[k])k="m";root.style.setProperty("--s",SZ[k]);document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.fs===k));setP("fx_fs",k)}
-function setTh(t){root.dataset.theme=t;$("#th").textContent=t==="dark"?"☀ 亮色":"🌙 暗色";setP("fx_th",t)}
-document.querySelector(".seg").onclick=e=>{const b=e.target.closest("[data-fs]");if(b)setFs(b.dataset.fs)};
-$("#th").onclick=()=>setTh(root.dataset.theme==="dark"?"light":"dark");
+/* ===== 管理模式：匯出、放棄、匯入譯名 ===== */
+$("#exp").onclick=()=>{$("#out2").value="const DATA = [\n"+D.map(e=>" "+JSON.stringify(e)).join(",\n")+"\n];";$("#dlg2").showModal()};
+$("#cp2").onclick=()=>{$("#out2").select();document.execCommand("copy")};
+$("#x2").onclick=()=>$("#dlg2").close();
+$("#rst").onclick=()=>{if(confirm("放棄這台瀏覽器上所有未匯出的修改，回到網站目前的資料？")){try{localStorage.removeItem("fx_work3")}catch(e){}stale=false;D=clone(DATA0);refreshSrc();render();bar()}};
+$("#imp").onclick=()=>{$("#impr").textContent="";$("#dlg3").showModal()};
+$("#impx").onclick=()=>$("#dlg3").close();
+function importTr(text){
+  const rows=text.split(/\r?\n/).map(r=>r.split("\t").map(c=>c.trim())).filter(r=>r.some(Boolean));
+  if(rows.length&&/新瑪奇|台灣|臺灣/.test(rows[0][0]||""))rows.shift();
+  let upd=0,add=0,upU=0;const miss=[];
+  rows.forEach(r=>{const [tw,cn,kr,jp,en]=r,tr={};
+    if(cn)tr.cn=cn;if(jp)tr.jp=jp;if(kr)tr.kr=kr;if(en)tr.en=en;
+    if(tw){const hit=D.filter(d=>d.name===tw&&d.tw!==false);
+      if(hit.length){hit.forEach(d=>{if(Object.keys(tr).length)d.tr=Object.assign({},d.tr,tr)});upd++}else miss.push(tw)}
+    else{const name=kr||jp||en||cn;if(!name)return;
+      const ex=D.find(d=>d.tw===false&&d.name===name);
+      if(ex){ex.tr=Object.assign({},ex.tr,tr);upU++}
+      else{D.unshift({name,date:"",src:"",colors:[],tw:false,tr,idle:{img:"",link:""},atk:{img:"",link:""}});add++}}});
+  saveWork();refreshSrc();render();bar();
+  return `已更新 ${upd} 筆譯名；新增 ${add} 筆「尚未推出」特效；更新既有未推出 ${upU} 筆。`+(miss.length?`\n\n找不到這 ${miss.length} 個台灣名稱（請確認和網站上的名稱一模一樣）：\n`+miss.join("、"):"")}
+$("#impgo").onclick=()=>{$("#impr").textContent=importTr($("#impt").value)||""};
+
+/* ===== 啟動 ===== */
+if(ADMIN){["add","imp"].forEach(id=>$("#"+id).style.display="");$("#bar").style.display="flex"}
+readURL();refreshSrc();
 setFs(getP("fx_fs")||"m");
 setTh(getP("fx_th")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
-render();
+syncControls();bar();render();
 </script>
 </body>
 </html>
