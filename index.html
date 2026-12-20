@@ -61,6 +61,10 @@ main{padding:14px 16px;max-width:2000px;margin:auto}
 .adm{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}.adm button{font-size:12px;padding:2px 10px}
 #bar{align-items:center}
 #note{margin:0 0 10px;color:var(--sub);font-size:.9em}
+.cp{cursor:pointer}.cp:hover{text-decoration:underline}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);max-width:90vw;background:rgba(20,20,20,.92);color:#fff;padding:8px 16px;border-radius:99px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;word-break:break-all;text-align:center}
+#toast.on{opacity:1}
+footer{text-align:center;color:var(--sub);font-size:.85em;margin:6px 16px 34px}footer a{color:var(--lk)}
 #more{height:70px;text-align:center;color:var(--sub);font-size:13px;line-height:70px}
 #count{color:var(--sub);font-size:13px;font-weight:400}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:50}
@@ -85,13 +89,13 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
     <select id="src"><option value="">全部出處</option></select>
     <select id="sort"><option value="new">日期新→舊</option><option value="old">日期舊→新</option><option value="name">名稱</option></select>
     <select id="twf"><option value="tw">台灣已推出</option><option value="all">全部（含尚未推出）</option><option value="no">只看尚未推出</option></select>
-    <select id="trl"><option value="">譯名：不顯示</option><option value="cn">譯名：中國</option><option value="jp">譯名：日本</option><option value="kr">譯名：韓國</option><option value="en">譯名：美國</option></select>
+    <select id="trl"><option value="">譯名：不顯示</option><option value="cn">譯名：CN 中國</option><option value="jp">譯名：JP 日本</option><option value="kr">譯名：KR 韓國</option><option value="en">譯名：NA 美國</option></select>
   </div>
   <div class="row">
     <label><input id="grp" type="checkbox" checked> 依出處分組</label>
     <label title="勾選：特效須同時包含所選的每個顏色"><input id="all" type="checkbox"> 顏色須全部符合</label>
     <button id="favb">♡ 只看收藏</button>
-    <button id="cpl">🔗 複製連結</button>
+    <button id="cpl" title="把你收藏的特效變成一個連結，傳給朋友">🔗 分享蒐藏連結</button>
     <button id="add" style="display:none">＋ 新增特效</button>
     <button id="imp" style="display:none">匯入譯名</button>
   </div>
@@ -134,6 +138,8 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
   <div id="impr" style="font-size:13px;margin-top:6px;white-space:pre-wrap"></div>
   <div class="row"><button id="impgo">匯入</button><button id="impx">關閉</button></div>
 </dialog>
+<footer>發現錯誤、失效的圖，或有建議？請到 <a href="https://forum.gamer.com.tw/C.php?bsn=7422&snA=240892" target="_blank" rel="noopener">巴哈姆特原文</a> 留言。</footer>
+<div id="toast"></div>
 <div id="lb"><button id="lbx" title="關閉">✕</button><div id="lbc"></div></div>
 
 <script>document.write('<script src="data.js?t='+Math.floor(Date.now()/60000)+'"><\/script>')</script>
@@ -144,7 +150,7 @@ const PAL=["紅","橙","黃","綠","藍","紫","粉","棕","白","黑","彩"];
 const COLORS={紅:"#e53935",橙:"#fb8c00",黃:"#fdd835",綠:"#43a047",藍:"#1e88e5",紫:"#8e24aa",粉:"#f48fb1",棕:"#8d5a2b",白:"#fafafa",黑:"#212121",彩:"linear-gradient(135deg,#f44336,#ffeb3b,#4caf50,#2196f3,#9c27b0)"};
 const HINT={黃:"含金色",白:"含銀色"};
 const CMAP={金:"黃",銀:"白",灰:"白"};
-const LANG={cn:"中",jp:"日",kr:"韓",en:"美"},LANGF={cn:"中國",jp:"日本",kr:"韓國",en:"美國"};
+const LANG={cn:"CN",jp:"JP",kr:"KR",en:"NA"};
 const $=s=>document.querySelector(s),PAGE=30;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const getP=k=>{try{return localStorage.getItem(k)}catch(e){return null}},setP=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -161,19 +167,20 @@ if(ADMIN){try{const t=JSON.parse(getP("fx_work3")||"null");
     else{D=t.work;stale=true}}}catch(e){}}
 let FAV=new Set();try{FAV=new Set(JSON.parse(getP("fx_fav")||"[]"))}catch(e){}
 const key=d=>d.name+"|"+(d.date||"");
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
 
 /* ===== 狀態（同步到網址，方便分享） ===== */
-const S={q:"",colors:new Set(),src:"",sort:"new",all:false,group:true,tw:"tw",tr:"",fav:false,sz:getP("fx_sz")||"m"};
+const S={q:"",colors:new Set(),src:"",sort:"new",all:false,group:true,tw:"tw",tr:"",fav:false,share:new Set(),sz:getP("fx_sz")||"m"};
 function readURL(){const p=new URLSearchParams(location.search);
   S.q=p.get("q")||"";S.colors=new Set((p.get("c")||"").split(",").filter(c=>PAL.includes(c)));
   S.src=p.get("src")||"";S.sort=["old","name"].includes(p.get("sort"))?p.get("sort"):"new";
   S.all=p.get("all")==="1";S.group=p.get("g")!=="0";S.tw=["all","no"].includes(p.get("tw"))?p.get("tw"):"tw";
-  S.tr=Object.keys(LANG).includes(p.get("tr"))?p.get("tr"):"";S.fav=p.get("fav")==="1";
+  S.tr=Object.keys(LANG).includes(p.get("tr"))?p.get("tr"):"";S.fav=p.get("fav")==="1";S.share=new Set((p.get("share")||"").split(".").filter(Boolean));
   const z=p.get("sz");if(["s","m","l"].includes(z))S.sz=z}
-function urlOf(admin,share){const p=new URLSearchParams();
+function urlOf(admin){const p=new URLSearchParams();
   if(S.q)p.set("q",S.q);if(S.colors.size)p.set("c",[...S.colors].join(","));if(S.src)p.set("src",S.src);
   if(S.sort!=="new")p.set("sort",S.sort);if(S.all)p.set("all","1");if(!S.group)p.set("g","0");
-  if(S.tw!=="tw")p.set("tw",S.tw);if(S.tr)p.set("tr",S.tr);if(S.fav&&!share)p.set("fav","1");if(S.sz!=="m")p.set("sz",S.sz);
+  if(S.tw!=="tw")p.set("tw",S.tw);if(S.tr)p.set("tr",S.tr);if(S.fav)p.set("fav","1");if(S.share.size)p.set("share",[...S.share].join("."));if(S.sz!=="m")p.set("sz",S.sz);
   if(admin&&ADMIN)p.set("admin","");
   const s=p.toString().replace("admin=","admin");return location.pathname+(s?"?"+s:"")}
 function writeURL(push){try{history[push?"pushState":"replaceState"](null,"",urlOf(true))}catch(e){}}
@@ -190,9 +197,10 @@ function matchBase(d){
   if(S.q&&!hay(d).includes(S.q.toLowerCase()))return false;
   if(S.src&&d.src!==S.src)return false;
   if(S.fav&&!FAV.has(key(d)))return false;
+  if(S.share.size&&!S.share.has(hashStr(key(d))))return false;
   if(S.colors.size){const cs=d.colors||[],a=[...S.colors];if(!(S.all?a.every(c=>cs.includes(c)):a.some(c=>cs.includes(c))))return false}
   return true}
-const twOK=d=>S.tw==="all"||(S.tw==="tw"?d.tw!==false:d.tw===false);
+const twOK=d=>S.share.size>0||S.tw==="all"||(S.tw==="tw"?d.tw!==false:d.tw===false);
 let list=[],units=[],G=true,ri=0,cards=0;
 function refreshSrc(){const L=[...new Set(D.map(d=>d.src))].filter(Boolean).map(x=>`<option>${esc(x)}</option>`).join("");
   $("#src").innerHTML='<option value="">全部出處</option>'+L;$("#src").value=S.src;S.src=$("#src").value;$("#srcs").innerHTML=L}
@@ -209,16 +217,16 @@ function vcell(label,v,a,b){
     (v.link?`<a href="${esc(v.link)}" target="_blank" rel="noopener">圖源</a>`:"")+`</div>`}
 function pair(d){const v=d.video;
   return v&&v.url?vcell("待機",v,v.start||0,v.cut||0)+vcell("攻擊",v,v.cut||0,v.end||0):cell("待機",d.idle)+cell("攻擊",d.atk)}
-function trLine(d){const t=d.tr||{};let s="";
-  if(S.tr&&t[S.tr])s+=`<div class="tr">${LANG[S.tr]}　${esc(t[S.tr])}</div>`;
+function trLine(d){const t=d.tr||{};let s="";const ln=(k,pre)=>`<div class="tr cp" data-cp="${esc(t[k])}" title="點一下複製">${pre}【${LANG[k]}】${esc(t[k])}</div>`;
+  if(S.tr&&t[S.tr])s+=ln(S.tr,"");
   if(S.q){const q=S.q.toLowerCase();if(!(d.name+(d.src||"")).toLowerCase().includes(q)){
     const k=Object.keys(LANG).find(k=>t[k]&&t[k].toLowerCase().includes(q));
-    if(k&&k!==S.tr)s+=`<div class="tr">符合：${LANGF[k]}版 ${esc(t[k])}</div>`}}
+    if(k&&k!==S.tr)s+=ln(k,"符合：")}}
   return s}
 function cardHTML(d){
   const i=ADMIN?D.indexOf(d):-1,f=FAV.has(key(d));
   return `<div class="card"><button class="fv${f?" on":""}" data-k="${esc(key(d))}" title="加入／取消收藏">${f?"♥":"♡"}</button>`+
-    `<h2>${esc(d.name)}${d.tw===false?'<span class="bd">尚未推出</span>':""}</h2>${trLine(d)}`+
+    `<h2 class="cp" data-cp="${esc(d.name)}" title="點一下複製名稱">${esc(d.name)}${d.tw===false?'<span class="bd">尚未推出</span>':""}</h2>${trLine(d)}`+
     (G?"":`<div class="meta">${d.date?`<div>${esc(d.date)}</div>`:""}${d.src?`<div>${esc(d.src)}</div>`:""}</div>`)+
     `<div class="pair">${pair(d)}</div>`+
     (ADMIN?`<div class="qcw">${PAL.map(c=>`<span class="qc${(d.colors||[]).includes(c)?" on":""}" data-i="${i}" data-c="${c}" title="${c}${HINT[c]?"（"+HINT[c]+"）":""}" style="background:${COLORS[c]}"></span>`).join("")}</div>`+
@@ -248,7 +256,11 @@ function render(){
   $("#grid").innerHTML=buildChunk(PAGE)||(HAVE?'<p style="text-align:center;color:var(--sub)">找不到符合的特效</p>':'<p style="text-align:center;color:var(--ac)">找不到 data.js。請確認 data.js 和這個檔案放在同一個資料夾。</p>');
   document.querySelectorAll("video[data-a]").forEach(v=>io.observe(v));
   const hid=S.tw==="tw"&&(S.q||S.colors.size||S.src)?D.filter(d=>d.tw===false&&matchBase(d)).length:0;
-  $("#note").innerHTML=hid?`另有 ${hid} 筆尚未在台灣推出的符合　<button id="shw">顯示</button>`:"";
+  let nt="";
+  if(S.share.size){const n=D.filter(d=>S.share.has(hashStr(key(d)))).length;
+    nt+=`<div>👀 你正在看朋友分享的收藏（共 ${n} 筆）　<button id="shadd">全部加入我的收藏</button> <button id="shexit">離開，看全部</button></div>`}
+  if(hid)nt+=`<div>另有 ${hid} 筆尚未在台灣推出的符合　<button id="shw">顯示</button></div>`;
+  $("#note").innerHTML=nt;
   moreState();favBtn()}
 
 /* ===== 影片分段循環、放大 ===== */
@@ -271,7 +283,13 @@ function saveWork(){try{localStorage.setItem("fx_work3",JSON.stringify({base:JSO
 function bar(){if(ADMIN)$("#bt").textContent=stale?"⚠ 網站資料已更新，但這台瀏覽器還存著舊版的修改。要用最新資料請按「放棄修改」（你的修改會消失）":JSON.stringify(D)!==JSON.stringify(DATA0)?"⚠ 有尚未匯出的修改（只存在這台瀏覽器，匯出貼回 data.js 後才會公開）":"目前與網站資料相同"}
 
 /* ===== 點擊事件 ===== */
+let tt;function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),1800)}
+function copyText(t,msg){const ok=()=>toast(msg||`已複製：${t}`);
+  const fb=()=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();
+    try{document.execCommand("copy");ok()}catch(e){prompt("請手動複製",t)}a.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
 $("#grid").onclick=e=>{const t=e.target;
+  const cp=t.closest("[data-cp]");if(cp){copyText(cp.dataset.cp);return}
   const fv=t.closest(".fv");if(fv){const k=fv.dataset.k;FAV.has(k)?FAV.delete(k):FAV.add(k);setP("fx_fav",JSON.stringify([...FAV]));
     fv.classList.toggle("on",FAV.has(k));fv.textContent=FAV.has(k)?"♥":"♡";favBtn();return}
   const qc=t.closest(".qc");if(qc){const d=D[+qc.dataset.i],c=qc.dataset.c,s=new Set(d.colors||[]);s.has(c)?s.delete(c):s.add(c);
@@ -282,7 +300,10 @@ $("#grid").onclick=e=>{const t=e.target;
   if(be)return openForm(+be.dataset.e);
   if(bx){const i=+bx.dataset.x;if(confirm(`確定刪除「${D[i].name}」？`)){D.splice(i,1);saveWork();refreshSrc();render();bar()}return}
   const b=t.closest(".box");if(b)openLB(b)};
-$("#note").onclick=e=>{if(e.target.id==="shw"){S.tw="all";syncControls();writeURL(true);render()}};
+$("#note").onclick=e=>{const id=e.target.id;
+  if(id==="shw"){S.tw="all";syncControls();writeURL(true);render()}
+  if(id==="shexit"){S.share=new Set();writeURL(true);render()}
+  if(id==="shadd"){D.forEach(d=>{if(S.share.has(hashStr(key(d))))FAV.add(key(d))});setP("fx_fav",JSON.stringify([...FAV]));render();toast("已加入你的收藏")}};
 
 /* ===== 控制項 ===== */
 $("#q").oninput=()=>{S.q=$("#q").value.trim();writeURL(false);render()};
@@ -295,9 +316,10 @@ PAL.forEach(c=>{const b=document.createElement("span");b.className="chip";b.data
   b.innerHTML=`<i style="background:${COLORS[c]}"></i>${c}${HINT[c]?`<small>${HINT[c]}</small>`:""}`;
   b.onclick=()=>{S.colors.has(c)?S.colors.delete(c):S.colors.add(c);b.classList.toggle("on");writeURL(true);render()};
   $("#colors").append(b)});
-$("#cpl").onclick=()=>{const u=location.origin+urlOf(false,true);
-  const ok=()=>{$("#cpl").textContent="✔ 已複製";setTimeout(()=>$("#cpl").textContent="🔗 複製連結",1500)};
-  if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,()=>prompt("複製這個連結",u));else prompt("複製這個連結",u)};
+$("#cpl").onclick=()=>{
+  if(!FAV.size){toast("還沒有收藏任何特效，先點卡片右上角的愛心吧");return}
+  const u=location.origin+location.pathname+"?share="+[...FAV].map(hashStr).join(".");
+  copyText(u,`已複製蒐藏連結（共 ${FAV.size} 筆）`)};
 window.addEventListener("popstate",()=>{readURL();syncControls();render()});
 
 /* ===== 外觀設定 ===== */
