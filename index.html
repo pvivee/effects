@@ -126,8 +126,9 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
 </dialog>
 <dialog id="dlg3">
   <h3 style="margin:0">匯入各國譯名</h3>
-  <p style="font-size:13px;color:var(--sub)">在試算表選取資料（含標題列也可以），欄位順序：新瑪奇（台灣）、洛奇（中國）、마비노기（韓）、マビノギ（日）、Mabinogi（美）。複製後貼在下面。台灣欄是空白的列，會建立成「尚未推出」的特效。</p>
-  <textarea id="impt" rows="8" placeholder="在這裡貼上"></textarea>
+  <p style="font-size:13px;color:var(--sub)">試算表欄位順序：新瑪奇（台灣）、洛奇（中國）、마비노기（韓）、マビノギ（日）、Mabinogi（美）。<br>可以直接選 CSV 檔，或從試算表複製後貼在下面。表格裡出現「台版尚未出」那一列之後的內容，會建立成「尚未推出」的特效（第一欄的箱子出處會被忽略）。</p>
+  <input id="impf" type="file" accept=".csv,.tsv,.txt">
+  <textarea id="impt" rows="6" placeholder="或在這裡貼上" style="margin-top:6px"></textarea>
   <div id="impr" style="font-size:13px;margin-top:6px;white-space:pre-wrap"></div>
   <div class="row"><button id="impgo">匯入</button><button id="impx">關閉</button></div>
 </dialog>
@@ -362,21 +363,39 @@ $("#x2").onclick=()=>$("#dlg2").close();
 $("#rst").onclick=()=>{if(confirm("放棄這台瀏覽器上所有未匯出的修改，回到網站目前的資料？")){try{localStorage.removeItem("fx_work3")}catch(e){}stale=false;D=clone(DATA0);refreshSrc();render();bar()}};
 $("#imp").onclick=()=>{$("#impr").textContent="";$("#dlg3").showModal()};
 $("#impx").onclick=()=>$("#dlg3").close();
+function parseCSV(t){const rows=[];let r=[],c="",q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===","){r.push(c);c=""}else if(ch==="\n"){r.push(c);rows.push(r);r=[];c=""}else if(ch!=="\r")c+=ch}
+  if(c||r.length){r.push(c);rows.push(r)}return rows}
+const nk=x=>x.replace(/[（(].*?[）)]/g,"").replace(/\s+/g,""),inner=x=>(x.match(/[（(](.*?)[）)]/)||[])[1]||"";
+function findTw(tw){const R=D.filter(d=>d.tw!==false);
+  let h=R.filter(d=>d.name===tw);if(h.length)return h;
+  return R.filter(d=>nk(d.name)===nk(tw)||(inner(d.name)&&inner(d.name)===nk(tw)))}
+function nearTw(tw){if(tw.length<4)return[];
+  const c=D.filter(d=>d.tw!==false&&d.name.length===tw.length&&[...d.name].filter((ch,i)=>ch!==tw[i]).length===1);
+  return c.length===1?c:[]}
 function importTr(text){
-  const rows=text.split(/\r?\n/).map(r=>r.split("\t").map(c=>c.trim())).filter(r=>r.some(Boolean));
-  if(rows.length&&/新瑪奇|台灣|臺灣/.test(rows[0][0]||""))rows.shift();
-  let upd=0,add=0,upU=0;const miss=[];
-  rows.forEach(r=>{const [tw,cn,kr,jp,en]=r,tr={};
+  text=text.replace(/^\uFEFF/,"");
+  const first=text.split("\n")[0]||"";
+  const rows=(first.includes("\t")?text.split(/\r?\n/).map(r=>r.split("\t")):parseCSV(text)).map(r=>r.map(c=>(c||"").trim())).filter(r=>r.some(Boolean));
+  if(rows.length&&/新瑪奇|台灣|臺灣/.test(rows[0][0]||"")&&!/尚未/.test(rows[0][0]))rows.shift();
+  let upd=0,add=0,upU=0,un=false;const miss=[],auto=[];
+  rows.forEach(r=>{
+    if(/尚未/.test(r[0]||"")&&!r.slice(1,5).some(Boolean)){un=true;return}
+    const [a,cn,kr,jp,en]=r,tr={};
     if(cn)tr.cn=cn;if(jp)tr.jp=jp;if(kr)tr.kr=kr;if(en)tr.en=en;
-    if(tw){const hit=D.filter(d=>d.name===tw&&d.tw!==false);
-      if(hit.length){hit.forEach(d=>{if(Object.keys(tr).length)d.tr=Object.assign({},d.tr,tr)});upd++}else miss.push(tw)}
+    if(!un){if(!a)return;let hit=findTw(a);
+      if(!hit.length){hit=nearTw(a);if(hit.length)auto.push(`${a} → ${hit[0].name}`)}
+      if(hit.length){hit.forEach(d=>{if(Object.keys(tr).length)d.tr=Object.assign({},d.tr,tr)});upd++}else miss.push(a)}
     else{const name=kr||jp||en||cn;if(!name)return;
       const ex=D.find(d=>d.tw===false&&d.name===name);
       if(ex){ex.tr=Object.assign({},ex.tr,tr);upU++}
-      else{D.unshift({name,date:"",src:"",colors:[],tw:false,tr,idle:{img:"",link:""},atk:{img:"",link:""}});add++}}});
+      else{D.push({name,date:"",src:"",colors:[],tw:false,tr,idle:{img:"",link:""},atk:{img:"",link:""}});add++}}});
   saveWork();refreshSrc();render();bar();
-  return `已更新 ${upd} 筆譯名；新增 ${add} 筆「尚未推出」特效；更新既有未推出 ${upU} 筆。`+(miss.length?`\n\n找不到這 ${miss.length} 個台灣名稱（請確認和網站上的名稱一模一樣）：\n`+miss.join("、"):"")}
+  return `已更新 ${upd} 筆已推出特效的譯名；新增 ${add} 筆「尚未推出」特效；更新既有未推出 ${upU} 筆。`+(auto.length?`\n\n名稱只差一個字，已自動對應（請確認，並建議把試算表的名稱改成一致）：\n`+auto.join("\n"):"")+(miss.length?`\n\n找不到這 ${miss.length} 個台灣名稱（請確認和網站上的名稱一模一樣，再匯入一次）：\n`+miss.join("、"):"")}
 $("#impgo").onclick=()=>{$("#impr").textContent=importTr($("#impt").value)||""};
+$("#impf").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$("#impt").value=rd.result;$("#impr").textContent="已讀取檔案，按「匯入」開始。"};rd.readAsText(f,"utf-8")};
 
 /* ===== 啟動 ===== */
 if(ADMIN){["add","imp"].forEach(id=>$("#"+id).style.display="");$("#bar").style.display="flex"}
