@@ -16,17 +16,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:calc(15px*var(--s))/1.5 "Huninn","jf-openhuninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 16px;border-bottom:1px solid var(--bd)}
-@media(max-width:700px){
-  header{position:static;padding:10px 12px 0;border-bottom:0}
-  #stick{position:sticky;top:0;z-index:6;background:var(--bg);margin:8px -12px 0;padding:8px 12px;border-bottom:1px solid var(--bd)}
-  #fbtn{display:inline-block}
-  .mx{display:none!important}
-  #stick.open{max-height:75vh;overflow:auto}
-  #stick.open .mx{display:flex!important}
-  #stick.open select.mx{display:inline-block!important}
-  input,select,textarea{font-size:16px}
-  main{padding:10px 12px}
-}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
 h1{margin:0;font-size:18px}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -49,7 +38,7 @@ main{padding:14px 16px;max-width:2000px;margin:auto}
 .top h1{cursor:pointer}
 #fbtn{display:none}
 .box[data-st]::after{position:absolute;left:0;right:0;bottom:4px;font-size:.78em;color:#ddd;text-align:center;pointer-events:none;text-shadow:0 0 3px #000}
-.box[data-st="load"]::after{content:"載入中…"}.box[data-st="wait"]::after{content:"排隊中…"}
+.box[data-st="load"]::after{content:"載入中 " attr(data-p)}.box[data-st="wait"]::after{content:"排隊中…"}
 #up{position:fixed;right:14px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:20px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}
 #up.on{opacity:.92;pointer-events:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw),1fr));gap:12px}
@@ -93,6 +82,18 @@ dialog{max-width:540px;width:92%;background:var(--card);color:var(--tx);border:1
 dialog label{display:block;margin:6px 0 2px;font-size:13px;color:var(--sub)}
 dialog input,dialog textarea{width:100%}dialog input[type=checkbox]{width:auto}
 details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
+@media(max-width:700px){
+  header{display:contents}
+  .top{padding:10px 12px 0}
+  #stick{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 12px;border-bottom:1px solid var(--bd)}
+  #fbtn{display:inline-block}
+  .mx{display:none!important}
+  #stick.open{max-height:75vh;overflow:auto}
+  #stick.open .mx{display:flex!important}
+  #stick.open select.mx{display:inline-block!important}
+  input,select,textarea{font-size:16px}
+  main{padding:10px 12px}
+}
 </style>
 </head>
 <body>
@@ -292,12 +293,36 @@ function render(){
 const maxC=()=>matchMedia("(max-width:700px)").matches?4:6;
 const actC=new Set();let qC=[];
 const vids=c=>c.querySelectorAll("video[data-a]");
-function startCard(c){actC.add(c);vids(c).forEach(v=>{const bx=v.parentNode;
-  if(!v.getAttribute("src")){v.src=v.dataset.src;
-    if(!v.dataset.l){v.dataset.l=1;v.addEventListener("loadedmetadata",()=>{v.currentTime=+v.dataset.a});
-      v.addEventListener("playing",()=>{bx.dataset.st=""});v.addEventListener("error",()=>{if(v.getAttribute("src"))bx.textContent="影片無法載入"})}}
-  bx.dataset.st="load";v.play().catch(()=>{})})}
-function unloadCard(c){actC.delete(c);vids(c).forEach(v=>{v.pause();v.removeAttribute("src");try{v.load()}catch(e){}v.parentNode.dataset.st=""});drain()}
+const blobs=new Map(),idleB=[];
+const maxIdle=()=>matchMedia("(max-width:700px)").matches?3:6;
+function trimB(){while(idleB.length>maxIdle()){const u=idleB.shift(),e=blobs.get(u);if(e&&e.refs<=0){if(e.u)URL.revokeObjectURL(e.u);blobs.delete(u)}}}
+function getBlob(url){let e=blobs.get(url);if(e)return e;
+  e={ls:[],pct:0,u:null,refs:0,done:false};blobs.set(url,e);
+  e.p=(async()=>{try{
+    const r=await fetch(url,{mode:"cors",referrerPolicy:"no-referrer"});if(!r.ok)throw 0;
+    const total=+r.headers.get("content-length")||0;
+    if(r.body&&total){const rd=r.body.getReader(),ch=[];let got=0;
+      for(;;){const x=await rd.read();if(x.done)break;ch.push(x.value);got+=x.value.length;e.pct=Math.round(got/total*100);e.ls.forEach(f=>f(e.pct))}
+      e.u=URL.createObjectURL(new Blob(ch,{type:"video/mp4"}))}
+    else e.u=URL.createObjectURL(await r.blob());
+  }catch(x){e.u=null}  /* 對方不允許下載（CORS）時，改回直接播放 */
+  e.done=true;return e.u})();
+  return e}
+function attachCard(c,src){vids(c).forEach(v=>{const bx=v.parentNode;
+  if(!v.dataset.l){v.dataset.l=1;v.addEventListener("loadedmetadata",()=>{v.currentTime=+v.dataset.a});
+    v.addEventListener("playing",()=>{bx.dataset.st="";bx.dataset.p=""});
+    v.addEventListener("error",()=>{if(v.getAttribute("src"))bx.textContent="影片無法載入"})}
+  v.src=src;v.play().catch(()=>{})})}
+function startCard(c){actC.add(c);const url=vids(c)[0].dataset.src,e=getBlob(url);
+  c._e=e;e.refs++;const i=idleB.indexOf(url);if(i>=0)idleB.splice(i,1);
+  vids(c).forEach(v=>{v.parentNode.dataset.st="load";v.parentNode.dataset.p=e.pct?e.pct+"%":""});
+  const f=p=>{if(c._e===e)vids(c).forEach(v=>v.parentNode.dataset.p=p+"%")};e.ls.push(f);
+  if(e.done)attachCard(c,e.u||url);
+  else e.p.then(u=>{e.ls=e.ls.filter(x=>x!==f);if(actC.has(c)&&c._e===e)attachCard(c,u||url);else if(e.refs<=0){idleB.push(url);trimB()}})}
+function unloadCard(c){actC.delete(c);
+  vids(c).forEach(v=>{v.pause();v.removeAttribute("src");try{v.load()}catch(e){}v.parentNode.dataset.st="";v.parentNode.dataset.p=""});
+  const e=c._e;if(e){e.refs--;c._e=null;const url=vids(c)[0]&&vids(c)[0].dataset.src;if(e.done&&e.refs<=0&&url){idleB.push(url);trimB()}}
+  drain()}
 function drain(){while(actC.size<maxC()&&qC.length){const c=qC.shift();if(c.isConnected&&c._vis)startCard(c)}}
 const io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;
   if(e.isIntersecting){c._vis=true;clearTimeout(c._ut);
