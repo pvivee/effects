@@ -64,7 +64,7 @@ main{padding:14px 16px;max-width:2000px;margin:auto}
 .cp{cursor:pointer}.cp:hover{text-decoration:underline}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);max-width:90vw;background:rgba(20,20,20,.92);color:#fff;padding:8px 16px;border-radius:99px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;word-break:break-all;text-align:center}
 #toast.on{opacity:1}
-footer{text-align:center;color:var(--sub);font-size:.85em;margin:6px 16px 34px}footer a{color:var(--lk)}
+.fb{font-size:.78em;color:var(--sub);margin-top:1px}.fb a{color:var(--lk)}
 #more{height:70px;text-align:center;color:var(--sub);font-size:13px;line-height:70px}
 #count{color:var(--sub);font-size:13px;font-weight:400}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:50}
@@ -78,7 +78,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
 </head>
 <body>
 <header>
-  <div class="top"><h1>精靈形象變換藥水特效整理 <span id="count"></span></h1>
+  <div class="top"><div><h1>精靈形象變換藥水特效整理 <span id="count"></span></h1><div class="fb">發現錯誤、失效的圖，或有建議？請到 <a href="https://forum.gamer.com.tw/C.php?bsn=7422&snA=240892" target="_blank" rel="noopener">巴哈姆特原文</a> 留言</div></div>
     <div class="tools">
       <span class="seg" id="szSeg" title="版面大小"><button data-sz="s">緊湊</button><button data-sz="m">標準</button><button data-sz="l">大圖</button></span>
       <span class="seg" id="fsSeg" title="文字大小"><button data-fs="s">小</button><button data-fs="m">中</button><button data-fs="l">大</button></span>
@@ -132,13 +132,12 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
 </dialog>
 <dialog id="dlg3">
   <h3 style="margin:0">匯入各國譯名</h3>
-  <p style="font-size:13px;color:var(--sub)">試算表欄位順序：新瑪奇（台灣）、洛奇（中國）、마비노기（韓）、マビノギ（日）、Mabinogi（美）。<br>可以直接選 CSV 檔，或從試算表複製後貼在下面。表格裡出現「台版尚未出」那一列之後的內容，會建立成「尚未推出」的特效（第一欄的箱子出處會被忽略）。</p>
+  <p style="font-size:13px;color:var(--sub)">試算表欄位順序：新瑪奇（台灣）、洛奇（中國）、마비노기（韓）、マビノギ（日）、Mabinogi（美）。<br>可以直接選 CSV 檔，或從試算表複製後貼在下面。<b>以試算表為準：已有的譯名會被取代</b>（試算表裡清空的格子，網站上也會被清掉）。表格裡出現「台版尚未出」那一列之後的內容，會建立成「尚未推出」的特效（第一欄的箱子出處會被忽略）。</p>
   <input id="impf" type="file" accept=".csv,.tsv,.txt">
   <textarea id="impt" rows="6" placeholder="或在這裡貼上" style="margin-top:6px"></textarea>
   <div id="impr" style="font-size:13px;margin-top:6px;white-space:pre-wrap"></div>
   <div class="row"><button id="impgo">匯入</button><button id="impx">關閉</button></div>
 </dialog>
-<footer>發現錯誤、失效的圖，或有建議？請到 <a href="https://forum.gamer.com.tw/C.php?bsn=7422&snA=240892" target="_blank" rel="noopener">巴哈姆特原文</a> 留言。</footer>
 <div id="toast"></div>
 <div id="lb"><button id="lbx" title="關閉">✕</button><div id="lbc"></div></div>
 
@@ -411,10 +410,10 @@ function importTr(text){
     if(cn)tr.cn=cn;if(jp)tr.jp=jp;if(kr)tr.kr=kr;if(en)tr.en=en;
     if(!un){if(!a)return;let hit=findTw(a);
       if(!hit.length){hit=nearTw(a);if(hit.length)auto.push(`${a} → ${hit[0].name}`)}
-      if(hit.length){hit.forEach(d=>{if(Object.keys(tr).length)d.tr=Object.assign({},d.tr,tr)});upd++}else miss.push(a)}
+      if(hit.length){hit.forEach(d=>{if(Object.keys(tr).length)d.tr=tr;else delete d.tr});upd++}else miss.push(a)}
     else{const name=kr||jp||en||cn;if(!name)return;
       const ex=D.find(d=>d.tw===false&&d.name===name);
-      if(ex){ex.tr=Object.assign({},ex.tr,tr);upU++}
+      if(ex){if(Object.keys(tr).length)ex.tr=tr;else delete ex.tr;upU++}
       else{D.push({name,date:"",src:"",colors:[],tw:false,tr,idle:{img:"",link:""},atk:{img:"",link:""}});add++}}});
   saveWork();refreshSrc();render();bar();
   return `已更新 ${upd} 筆已推出特效的譯名；新增 ${add} 筆「尚未推出」特效；更新既有未推出 ${upU} 筆。`+(auto.length?`\n\n名稱只差一個字，已自動對應（請確認，並建議把試算表的名稱改成一致）：\n`+auto.join("\n"):"")+(miss.length?`\n\n找不到這 ${miss.length} 個台灣名稱（請確認和網站上的名稱一模一樣，再匯入一次）：\n`+miss.join("、"):"")}
