@@ -120,6 +120,8 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
     <button id="cpl" title="把你收藏的特效變成一個連結，傳給朋友">🔗 分享蒐藏連結</button>
     <button id="add" style="display:none">＋ 新增特效</button>
     <button id="imp" style="display:none">匯入譯名</button>
+    <button id="vexp" style="display:none">匯出影片網址</button>
+    <button id="vimp" style="display:none">套用影片對照</button>
   </div>
   <div class="row mx" id="colors"></div>
   </div>
@@ -163,6 +165,14 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
   <div class="row"><button id="impgo">匯入</button><button id="impx">關閉</button></div>
 </dialog>
 <div id="toast"></div>
+<dialog id="dlg4">
+  <h3 id="d4h" style="margin:0"></h3>
+  <p id="d4p" style="font-size:13px;color:var(--sub)"></p>
+  <input id="d4f" type="file" accept=".csv,.txt" style="display:none;margin-bottom:6px">
+  <textarea id="d4t" rows="9"></textarea>
+  <div id="d4r" style="font-size:13px;margin-top:6px;white-space:pre-wrap"></div>
+  <div class="row"><button id="d4c">複製</button><button id="d4a">套用</button><button id="d4x">關閉</button></div>
+</dialog>
 <div id="lb"><button id="lbx" title="關閉">✕</button><div id="lbc"></div></div>
 
 <script>document.write('<script src="data.js?t='+Math.floor(Date.now()/60000)+'"><\/script>')</script>
@@ -498,8 +508,32 @@ addEventListener("scroll",()=>{const y=scrollY,dy=lastY-y;lastY=y;const up=$("#u
   if(dy>10){up.classList.add("on");clearTimeout(upT);upT=setTimeout(()=>up.classList.remove("on"),2600)}
   else if(dy<-6)up.classList.remove("on")},{passive:true});
 
+/* ===== 管理模式：批次影片（匯出網址清單／套用轉檔對照） ===== */
+const extVideos=()=>[...new Set(D.filter(d=>d.video&&/^https?:/i.test(d.video.url||"")).map(d=>d.video.url))];
+function d4(mode){const L=mode==="list";
+  $("#d4h").textContent=L?"匯出影片網址清單":"套用影片對照";
+  $("#d4t").readOnly=L;$("#d4c").style.display=L?"":"none";$("#d4a").style.display=L?"none":"";$("#d4f").style.display=L?"none":"";
+  $("#d4r").textContent="";$("#dlg4").showModal()}
+$("#vexp").onclick=()=>{const l=extVideos();d4("list");
+  $("#d4p").textContent=l.length?`共 ${l.length} 支使用外部（官方）網址的影片。複製後存成 urls.txt，放在 compress-urls.bat 旁邊，再按兩下 compress-urls.bat。`:"目前沒有使用外部網址的影片，不需要轉檔。";
+  $("#d4t").value=l.join("\n")};
+$("#vimp").onclick=()=>{d4("map");$("#d4p").textContent="貼上 compress-urls.bat 產生的 map.csv 內容（或選擇檔案），按「套用」，網站資料裡的影片網址就會自動換成你自己的 videos/ 路徑。";$("#d4t").value=""};
+$("#d4c").onclick=()=>{$("#d4t").select();document.execCommand("copy");toast("已複製")};
+$("#d4x").onclick=()=>$("#dlg4").close();
+$("#d4f").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$("#d4t").value=rd.result};rd.readAsText(f,"utf-8")};
+function applyMap(text){let n=0;const miss=[];
+  text.replace(/^\uFEFF/,"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(l=>{
+    const i=l.lastIndexOf(",");if(i<0)return;
+    const url=l.slice(0,i).trim().replace(/^"|"$/g,""),path=l.slice(i+1).trim().replace(/^"|"$/g,"");
+    if(!path||/^https?:/i.test(path))return;
+    const hit=D.filter(d=>d.video&&d.video.url===url);
+    if(hit.length){hit.forEach(d=>{d.video.url=path});n+=hit.length}else miss.push(url)});
+  saveWork();refreshSrc();render();bar();
+  return `已替換 ${n} 筆特效的影片網址。`+(miss.length?`\n\n這 ${miss.length} 個網址在網站資料裡找不到（可能已經替換過）：\n`+miss.join("\n"):"")+"\n\n確認沒問題後，請按上方「匯出全部資料」，貼到 data.js。"}
+$("#d4a").onclick=()=>{$("#d4r").textContent=applyMap($("#d4t").value)};
+
 /* ===== 啟動 ===== */
-if(ADMIN){["add","imp"].forEach(id=>$("#"+id).style.display="");$("#bar").style.display="flex"}
+if(ADMIN){["add","imp","vexp","vimp"].forEach(id=>$("#"+id).style.display="");$("#bar").style.display="flex"}
 readURL();refreshSrc();
 setFs(getP("fx_fs")||"m");
 setTh(getP("fx_th")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
