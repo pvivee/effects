@@ -338,7 +338,7 @@ const DATA = [
  {"name":"바람의 문","date":"","src":"","colors":["綠"],"tw":false,"tr":{"kr":"바람의 문"},"video":{"url":"videos/28_3.mp4","link":"https://mabinogi.nexon.com/page/event/2026/1015_witchhat/index.asp","cut":4.85}},
  {"name":"빛의 문","date":"","src":"","colors":["黃","棕"],"tw":false,"tr":{"kr":"빛의 문"},"video":{"url":"videos/29.mp4","link":"https://mabinogi.nexon.com/page/event/2026/1015_witchhat/index.asp","cut":4.9}},
  {"name":"치유의 물방울","date":"","src":"","colors":["白"],"tw":false,"tr":{"kr":"치유의 물방울"},"video":{"url":"videos/30.mp4","link":"https://mabinogi.nexon.com/page/event/2026/1015_witchhat/index.asp","cut":4.97}},
- {"name":"망집의 파동","date":"","src":"","colors":[],"tw":false,"tr":{"kr":"망집의 파동"},"video":{"url":"videos/8_0ede5cfc.mp4","link":"https://mabinogi.nexon.com/page/event/2026/1127_clear/index.asp","cut":0}},
+ {"name":"망집의 파동","date":"","src":"","colors":["紅"],"tw":false,"tr":{"kr":"망집의 파동"},"video":{"url":"videos/8_0ede5cfc.mp4","link":"https://mabinogi.nexon.com/page/event/2026/1127_clear/index.asp","cut":8.11}},
  {"name":"경계의 와류","date":"","src":"","colors":["白","黑"],"tw":false,"tr":{"kr":"경계의 와류"},"video":{"url":"videos/9_f58865fd.mp4","link":"https://mabinogi.nexon.com/page/event/2026/1127_clear/index.asp","cut":8.11}},
  {"name":"달콤한 별","date":"","src":"","colors":["綠","粉","彩"],"tw":false,"tr":{"kr":"달콤한 별"},"video":{"url":"videos/9_2.mp4","link":"https://mabinogi.nexon.com/page/event/2026/1210_fever/index.asp","cut":12.12}},
  {"name":"영원한 별","date":"","src":"","colors":["藍"],"tw":false,"tr":{"kr":"영원한 별"},"video":{"url":"videos/10_2.mp4","link":"https://mabinogi.nexon.com/page/event/2026/1210_fever/index.asp","cut":12.17}},
