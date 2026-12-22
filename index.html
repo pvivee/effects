@@ -38,7 +38,7 @@ main{padding:14px 16px;max-width:2000px;margin:auto}
 .top h1{cursor:pointer}
 #fbtn{display:none}
 .box[data-st]::after{position:absolute;left:0;right:0;bottom:4px;font-size:.78em;color:#ddd;text-align:center;pointer-events:none;text-shadow:0 0 3px #000}
-.box[data-st="load"]::after{content:"載入中 " attr(data-p)}.box[data-st="wait"]::after{content:"排隊中…"}
+.box[data-st="load"]::after{content:"載入中 " attr(data-p)}
 #up{position:fixed;right:14px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:20px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}
 #up.on{opacity:.92;pointer-events:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw),1fr));gap:12px}
@@ -279,7 +279,7 @@ function loadMore(){if(ri>=units.length)return;
   watchVideos();moreState()}
 const mo=new IntersectionObserver(es=>{if(es[0].isIntersecting)loadMore()},{rootMargin:"800px"});
 function render(){
-  actC.clear();qC=[];
+  resetVideos();
   const so=S.sort;
   list=D.filter(d=>matchBase(d)&&twOK(d));
   list.sort((a,b)=>so==="name"?a.name.localeCompare(b.name,"zh-Hant"):so==="old"?(a.date||"").localeCompare(b.date||""):(b.date||"").localeCompare(a.date||""));
@@ -300,55 +300,73 @@ function render(){
   moreState();favBtn();fbtnLabel()}
 
 /* ===== 影片分段循環、放大 ===== */
-const maxC=()=>matchMedia("(max-width:700px)").matches?4:6;
-const actC=new Set();let qC=[];
+/* 影片分三個階段：①下載（所有靠近畫面的卡片都會載）→ ②顯示第一幀（暫停的畫面，不會是黑的）→ ③播放（畫面內最多 PLAYMAX 張一起動，避免拖垮解碼） */
+const mobileQ=()=>matchMedia("(max-width:700px)").matches;
+const PLAYMAX=()=>mobileQ()?4:10;      /* 同時「播放」的卡片數 */
+const FETCHMAX=6;                      /* 同時下載的影片數 */
+const maxIdle=()=>mobileQ()?12:30;     /* 記憶體裡保留幾支已下載的影片 */
+const blobs=new Map(),idleB=[],loaded=new Set(),visP=new Set(),PL=new Set();
 const vids=c=>c.querySelectorAll("video[data-a]");
-const blobs=new Map(),idleB=[];
-const maxIdle=()=>matchMedia("(max-width:700px)").matches?3:6;
+let fAct=0;const fWait=[];
+const slot=()=>new Promise(r=>{if(fAct<FETCHMAX){fAct++;r()}else fWait.push(r)});
+const freeSlot=()=>{fAct--;const n=fWait.shift();if(n){fAct++;n()}};
 function trimB(){while(idleB.length>maxIdle()){const u=idleB.shift(),e=blobs.get(u);if(e&&e.refs<=0){if(e.u)URL.revokeObjectURL(e.u);blobs.delete(u)}}}
 function getBlob(url){let e=blobs.get(url);if(e)return e;
   e={ls:[],pct:0,u:null,refs:0,done:false};blobs.set(url,e);
-  e.p=(async()=>{try{
-    const r=await fetch(url,{mode:"cors",referrerPolicy:"no-referrer"});if(!r.ok)throw 0;
-    const total=+r.headers.get("content-length")||0;
-    if(r.body&&total){const rd=r.body.getReader(),ch=[];let got=0;
-      for(;;){const x=await rd.read();if(x.done)break;ch.push(x.value);got+=x.value.length;e.pct=Math.round(got/total*100);e.ls.forEach(f=>f(e.pct))}
-      e.u=URL.createObjectURL(new Blob(ch,{type:"video/mp4"}))}
-    else e.u=URL.createObjectURL(await r.blob());
-  }catch(x){e.u=null}  /* 對方不允許下載（CORS）時，改回直接播放 */
-  e.done=true;return e.u})();
+  e.p=(async()=>{await slot();
+    if(e.refs<=0){freeSlot();blobs.delete(url);e.done=true;return null}   /* 排隊期間已經捲走了，就不用下載 */
+    try{
+      const r=await fetch(url,{mode:"cors",referrerPolicy:"no-referrer"});if(!r.ok)throw 0;
+      const total=+r.headers.get("content-length")||0;
+      if(r.body&&total){const rd=r.body.getReader(),ch=[];let got=0;
+        for(;;){const x=await rd.read();if(x.done)break;ch.push(x.value);got+=x.value.length;e.pct=Math.round(got/total*100);e.ls.forEach(f=>f(e.pct))}
+        e.u=URL.createObjectURL(new Blob(ch,{type:"video/mp4"}))}
+      else e.u=URL.createObjectURL(await r.blob());
+    }catch(x){e.u=null}   /* 對方不允許下載（CORS）時，改回直接播放 */
+    freeSlot();e.done=true;return e.u})();
   return e}
+let rq=0;const reconcileSoon=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;reconcile()})};
 function attachCard(c,src){vids(c).forEach(v=>{const bx=v.parentNode;
-  if(!v.dataset.l){v.dataset.l=1;v.addEventListener("loadedmetadata",()=>{v.currentTime=+v.dataset.a});
-    v.addEventListener("playing",()=>{bx.dataset.st="";bx.dataset.p=""});
+  if(!v.dataset.l){v.dataset.l=1;
+    const ready=()=>{if(!v.dataset.f){v.dataset.f=1;bx.dataset.st="";bx.dataset.p="";reconcileSoon()}};
+    v.addEventListener("loadedmetadata",()=>{if(+v.dataset.a>0)v.currentTime=+v.dataset.a});
+    v.addEventListener("loadeddata",()=>{if(!(+v.dataset.a>0))ready()});
+    v.addEventListener("seeked",ready);
     v.addEventListener("error",()=>{if(v.getAttribute("src"))bx.textContent="影片無法載入"})}
-  v.src=src;v.play().catch(()=>{})})}
-function startCard(c){actC.add(c);const url=vids(c)[0].dataset.src,e=getBlob(url);
+  if(v.getAttribute("src")===src)return;
+  v.dataset.f="";v.preload="auto";v.src=src})}
+function startCard(c){loaded.add(c);const url=vids(c)[0].dataset.src,e=getBlob(url);
   c._e=e;e.refs++;const i=idleB.indexOf(url);if(i>=0)idleB.splice(i,1);
-  vids(c).forEach(v=>{v.parentNode.dataset.st="load";v.parentNode.dataset.p=e.pct?e.pct+"%":""});
-  const f=p=>{if(c._e===e)vids(c).forEach(v=>v.parentNode.dataset.p=p+"%")};e.ls.push(f);
+  vids(c).forEach(v=>{v.parentNode.dataset.st="load";v.parentNode.dataset.p=e.pct&&!e.done?e.pct+"%":""});
+  const f=p=>{if(c._e===e)vids(c).forEach(v=>{if(!v.dataset.f)v.parentNode.dataset.p=p+"%"})};e.ls.push(f);
   if(e.done)attachCard(c,e.u||url);
-  else e.p.then(u=>{e.ls=e.ls.filter(x=>x!==f);if(actC.has(c)&&c._e===e)attachCard(c,u||url);else if(e.refs<=0){idleB.push(url);trimB()}})}
-function unloadCard(c){actC.delete(c);
-  vids(c).forEach(v=>{v.pause();v.removeAttribute("src");try{v.load()}catch(e){}v.parentNode.dataset.st="";v.parentNode.dataset.p=""});
-  const e=c._e;if(e){e.refs--;c._e=null;const url=vids(c)[0]&&vids(c)[0].dataset.src;if(e.done&&e.refs<=0&&url){idleB.push(url);trimB()}}
-  drain()}
-function drain(){while(actC.size<maxC()&&qC.length){const c=qC.shift();if(c.isConnected&&c._vis)startCard(c)}}
-const io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;
-  if(e.isIntersecting){c._vis=true;clearTimeout(c._ut);
-    if(actC.has(c))vids(c).forEach(v=>v.play().catch(()=>{}));
-    else if(actC.size<maxC())startCard(c);
-    else{if(!qC.includes(c))qC.push(c);vids(c).forEach(v=>v.parentNode.dataset.st="wait")}}
-  else{c._vis=false;vids(c).forEach(v=>v.pause());
-    if(qC.includes(c)){qC=qC.filter(x=>x!==c);vids(c).forEach(v=>v.parentNode.dataset.st="")}
-    clearTimeout(c._ut);c._ut=setTimeout(()=>{if(!c._vis&&actC.has(c))unloadCard(c)},4000)}}),{rootMargin:"150px"});
-const watchVideos=()=>document.querySelectorAll(".card.hv").forEach(c=>io.observe(c));
-setInterval(()=>document.querySelectorAll("video[data-a]").forEach(v=>{
+  else e.p.then(u=>{e.ls=e.ls.filter(x=>x!==f);
+    if(loaded.has(c)&&c._e===e)attachCard(c,u||url);
+    else if(e.refs<=0&&u){idleB.push(url);trimB()}})}
+function unloadCard(c){loaded.delete(c);
+  vids(c).forEach(v=>{v.pause();PL.delete(v);v.removeAttribute("src");v.dataset.f="";try{v.load()}catch(e){}v.parentNode.dataset.st="";v.parentNode.dataset.p=""});
+  const e=c._e;if(e){e.refs--;c._e=null;const u=vids(c)[0]&&vids(c)[0].dataset.src;if(e.done&&e.u&&e.refs<=0&&u){idleB.push(u);trimB()}}}
+function reconcile(){
+  const vis=[...visP].filter(c=>loaded.has(c)&&c.isConnected);
+  vis.sort((x,y)=>{const a=x.getBoundingClientRect(),b=y.getBoundingClientRect();return Math.round(a.top)-Math.round(b.top)||a.left-b.left});
+  const play=new Set(vis.slice(0,PLAYMAX()));
+  loaded.forEach(c=>vids(c).forEach(v=>{
+    if(play.has(c)&&v.dataset.f){if(v.paused)v.play().catch(()=>{});PL.add(v)}
+    else{if(!v.paused)v.pause();PL.delete(v)}}))}
+function resetVideos(){[...loaded].forEach(unloadCard);visP.clear()}
+const ioLoad=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;clearTimeout(c._ut);
+  if(e.isIntersecting){c._near=true;if(!loaded.has(c))startCard(c)}
+  else{c._near=false;c._ut=setTimeout(()=>{if(!c._near&&loaded.has(c))unloadCard(c)},8000)}}),{rootMargin:"700px"});
+const ioPlay=new IntersectionObserver(es=>{es.forEach(e=>{e.isIntersecting?visP.add(e.target):visP.delete(e.target)});reconcileSoon()},{rootMargin:"0px"});
+const watchVideos=()=>document.querySelectorAll(".card.hv").forEach(c=>{ioLoad.observe(c);ioPlay.observe(c)});
+/* 分段循環：只檢查「正在播放」的影片，用 requestAnimationFrame（比以前每 40 毫秒掃一次整個頁面省很多） */
+function tick(){PL.forEach(v=>{if(!v.isConnected){PL.delete(v);return}
   if(v.paused||!v.duration)return;const a=+v.dataset.a,b=+v.dataset.b||v.duration;
-  if(v.currentTime>=b-0.03||v.currentTime<a-0.3)v.currentTime=a}),40);
+  if(v.currentTime>=b-0.04||v.currentTime<a-0.3)v.currentTime=a});requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
 function openLB(b){const v=b.querySelector("video"),c=$("#lbc");
   if(v){c.innerHTML=`<video muted playsinline autoplay data-a="${v.dataset.a}" data-b="${v.dataset.b}" src="${v.src||v.dataset.src}"></video>`;
-    const x=c.firstChild;x.addEventListener("loadedmetadata",()=>{x.currentTime=+x.dataset.a;x.play().catch(()=>{})})}
+    const x=c.firstChild;PL.add(x);x.addEventListener("loadedmetadata",()=>{x.currentTime=+x.dataset.a;x.play().catch(()=>{})})}
   else if(b.dataset.full)c.innerHTML=`<img src="${b.dataset.full}">`;else return;
   $("#lb").classList.add("on")}
 function closeLB(){$("#lb").classList.remove("on");$("#lbc").innerHTML=""}
