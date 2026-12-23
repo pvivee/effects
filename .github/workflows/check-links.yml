@@ -1,0 +1,23 @@
+name: 檢查失效的圖片與影片
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"      # 每週一 09:00（台灣時間）自動檢查
+  workflow_dispatch:          # 也可以在 GitHub 的 Actions 分頁按「Run workflow」手動檢查
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 檢查圖片與影片網址
+        run: node scripts/check-links.js
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
