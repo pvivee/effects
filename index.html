@@ -8,6 +8,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <title>精靈形象變換藥水特效整理</title>
+<meta name="description" content="新瑪奇精靈武器形象變換藥水特效整理：可搜尋名字與各國譯名、依顏色篩選，並能並排比較待機與攻擊特效。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="精靈形象變換藥水特效整理">
+<meta property="og:title" content="精靈形象變換藥水特效整理">
+<meta property="og:description" content="搜尋名字・顏色篩選・待機／攻擊並排比較">
+<meta property="og:url" content="https://pvivee.github.io/effects/">
+<meta property="og:image" content="https://pvivee.github.io/effects/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="精靈形象變換藥水特效整理">
+<meta name="twitter:description" content="搜尋名字・顏色篩選・待機／攻擊並排比較">
+<meta name="twitter:image" content="https://pvivee.github.io/effects/preview.png">
 <style>
 :root{--s:1.15;--cw:240px;--bg:#f5f5f7;--card:#fff;--tx:#222;--sub:#666;--bd:#ddd;--ac:#d9534f;--lk:#1a7fa3;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--card:#202226;--tx:#eee;--sub:#9a9ea6;--bd:#34373d;--ac:#ff7b72;--lk:#6cc4e0;color-scheme:dark}}
@@ -39,6 +52,21 @@ main{padding:14px 16px;max-width:2000px;margin:auto}
 #fbtn{display:none}
 .box[data-st]::after{position:absolute;left:0;right:0;bottom:4px;font-size:.78em;color:#ddd;text-align:center;pointer-events:none;text-shadow:0 0 3px #000}
 .box[data-st="load"]::after{content:"載入中 " attr(data-p)}
+.cb{position:absolute;left:6px;top:6px;border:0;background:none;padding:0 4px;font-size:1.1em;color:var(--sub);line-height:1;opacity:.75}
+.cb.on{color:var(--ac);opacity:1}
+#cmp{border-top:1px solid var(--bd);padding:6px 0 4px;background:var(--bg);margin-top:8px}
+.cmph{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.cmph .hint{color:var(--sub)}
+.cmpb{display:grid;grid-template-columns:repeat(var(--cn,3),minmax(0,1fr));gap:8px;margin-top:6px}
+#cmp.col .cmpb{display:none}
+.cmpc{padding:6px}
+.cmpc h2{margin:0 18px;font-size:.9em}
+.cmpc .cx{position:absolute;right:3px;top:3px;border:0;background:none;color:var(--sub);padding:0 4px;font-size:1em;line-height:1}
+.cmpc .pair{margin:4px auto 0;max-width:360px}
+.cmpc .box{max-width:170px;margin:0 auto}
+.cmpc .cell a{display:none}
+#cmp[data-m="idle"] .cmpc .cell:nth-child(2),#cmp[data-m="atk"] .cmpc .cell:nth-child(1){display:none}
+#cmp[data-m="idle"] .cmpc .pair,#cmp[data-m="atk"] .cmpc .pair{grid-template-columns:1fr}
 #up{position:fixed;right:14px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:20px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}
 #up.on{opacity:.92;pointer-events:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw),1fr));gap:12px}
@@ -86,6 +114,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
   header{display:contents}
   .top{padding:10px 12px 0}
   #stick{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 12px;border-bottom:1px solid var(--bd)}
+  #cmp{position:sticky;top:var(--sh,56px);z-index:5;padding:6px 12px;margin-top:0}
   #fbtn{display:inline-block}
   .mx{display:none!important}
   #stick.open{max-height:75vh;overflow:auto}
@@ -124,6 +153,12 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
     <button id="vimp" style="display:none">套用影片對照</button>
   </div>
   <div class="row mx" id="colors"></div>
+  </div>
+  <div id="cmp" style="display:none">
+    <div class="cmph"><b id="cmpt"></b><span class="hint" id="cmph"></span>
+      <span class="seg" id="cmpseg" title="要比較哪個畫面"><button data-cm="idle">待機</button><button data-cm="atk">攻擊</button><button data-cm="both">並排</button></span>
+      <button id="cmpcol" type="button"></button><button id="cmpclr" type="button">清空</button></div>
+    <div class="cmpb" id="cmpb"></div>
   </div>
 </header>
 <button id="up" type="button" title="回到最上方" aria-label="回到最上方">↑</button>
@@ -260,7 +295,7 @@ function trLine(d){const t=d.tr||{};let s="";const ln=(k,pre)=>`<div class="tr c
   return s}
 function cardHTML(d){
   const i=ADMIN?D.indexOf(d):-1,f=FAV.has(key(d));
-  return `<div class="card${d.video&&d.video.url?" hv":""}"><button class="fv${f?" on":""}" data-k="${esc(key(d))}" title="加入／取消收藏">${f?"♥":"♡"}</button>`+
+  return `<div class="card${d.video&&d.video.url?" hv":""}"><button class="cb${CMP.includes(key(d))?" on":""}" data-k="${esc(key(d))}" title="加入／移出並排比較（最多 3 個）">⚖</button><button class="fv${f?" on":""}" data-k="${esc(key(d))}" title="加入／取消收藏">${f?"♥":"♡"}</button>`+
     `<h2 class="cp" data-cp="${esc(d.name)}" title="點一下複製名稱">${esc(d.name)}${d.tw===false?'<span class="bd">尚未推出</span>':""}</h2>${trLine(d)}`+
     (G?"":`<div class="meta">${d.date?`<div>${esc(d.date)}</div>`:""}${d.src?`<div>${esc(d.src)}</div>`:""}</div>`)+
     `<div class="pair">${pair(d)}</div>`+
@@ -297,7 +332,7 @@ function render(){
     nt+=`<div>👀 你正在看朋友分享的收藏（共 ${n} 筆）　<button id="shadd">全部加入我的收藏</button> <button id="shexit">離開，看全部</button></div>`}
   if(hid)nt+=`<div>另有 ${hid} 筆尚未在台灣推出的符合　<button id="shw">顯示</button></div>`;
   $("#note").innerHTML=nt;
-  moreState();favBtn();fbtnLabel()}
+  moreState();favBtn();fbtnLabel();syncCb()}
 
 /* ===== 影片分段循環、放大 ===== */
 /* 影片分三個階段：①下載（所有靠近畫面的卡片都會載）→ ②顯示第一幀（暫停的畫面，不會是黑的）→ ③播放（畫面內最多 PLAYMAX 張一起動，避免拖垮解碼） */
@@ -353,7 +388,7 @@ function reconcile(){
   loaded.forEach(c=>vids(c).forEach(v=>{
     if(play.has(c)&&v.dataset.f){if(v.paused)v.play().catch(()=>{});PL.add(v)}
     else{if(!v.paused)v.pause();PL.delete(v)}}))}
-function resetVideos(){[...loaded].forEach(unloadCard);visP.clear()}
+function resetVideos(){[...loaded].forEach(c=>{if(!c.closest("#cmp"))unloadCard(c)});[...visP].forEach(c=>{if(!c.closest("#cmp"))visP.delete(c)})}  /* 比較列的影片不受搜尋／篩選影響 */
 const ioLoad=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;clearTimeout(c._ut);
   if(e.isIntersecting){c._near=true;if(!loaded.has(c))startCard(c)}
   else{c._near=false;c._ut=setTimeout(()=>{if(!c._near&&loaded.has(c))unloadCard(c)},8000)}}),{rootMargin:"700px"});
@@ -385,6 +420,7 @@ function copyText(t,msg){const ok=()=>toast(msg||`已複製：${t}`);
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
 $("#grid").onclick=e=>{const t=e.target;
   const cp=t.closest("[data-cp]");if(cp){copyText(cp.dataset.cp);return}
+  const cb=t.closest(".cb");if(cb){toggleCmp(cb.dataset.k);return}
   const fv=t.closest(".fv");if(fv){const k=fv.dataset.k;FAV.has(k)?FAV.delete(k):FAV.add(k);setP("fx_fav",JSON.stringify([...FAV]));
     fv.classList.toggle("on",FAV.has(k));fv.textContent=FAV.has(k)?"♥":"♡";favBtn();return}
   const qc=t.closest(".qc");if(qc){const d=D[+qc.dataset.i],c=qc.dataset.c,s=new Set(d.colors||[]);s.has(c)?s.delete(c):s.add(c);
@@ -516,6 +552,38 @@ function importTr(text){
 $("#impgo").onclick=()=>{$("#impr").textContent=importTr($("#impt").value)||""};
 $("#impf").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$("#impt").value=rd.result;$("#impr").textContent="已讀取檔案，按「匯入」開始。"};rd.readAsText(f,"utf-8")};
 
+/* ===== 並排比較：把 2～3 個特效固定在畫面最上方同時播放 ===== */
+let CMP=[];try{CMP=JSON.parse(getP("fx_cmp")||"[]").slice(0,3)}catch(e){}
+let CMODE=getP("fx_cmode")||(mobileQ()?"idle":"both"),CCOL=false;
+const setSh=()=>root.style.setProperty("--sh",$("#stick").offsetHeight+"px");
+function syncCb(){document.querySelectorAll(".cb").forEach(b=>b.classList.toggle("on",CMP.includes(b.dataset.k)))}
+function renderCmp(){const t=$("#cmp");
+  t.querySelectorAll(".card").forEach(c=>{if(loaded.has(c))unloadCard(c);visP.delete(c)});
+  const L=CMP.map(k=>D.find(d=>key(d)===k)).filter(Boolean);CMP=L.map(key);setP("fx_cmp",JSON.stringify(CMP));
+  if(!L.length){t.style.display="none";$("#cmpb").innerHTML="";syncCb();setSh();return}
+  t.style.display="";t.dataset.m=CMODE;t.classList.toggle("col",CCOL);
+  $("#cmpt").textContent=`比較（${L.length}/3）`;
+  $("#cmph").textContent=L.length<2?"再點另一個特效的 ⚖，就能並排比較":"";
+  $("#cmpcol").textContent=CCOL?"展開 ▾":"收合 ▴";
+  document.querySelectorAll("#cmpseg button").forEach(b=>b.classList.toggle("on",b.dataset.cm===CMODE));
+  t.style.setProperty("--cn",L.length);
+  $("#cmpb").innerHTML=L.map(d=>`<div class="card cmpc${d.video&&d.video.url?" hv":""}"><button class="cx" data-cx="${esc(key(d))}" title="移出比較">✕</button><h2 class="cp" data-cp="${esc(d.name)}" title="點一下複製名稱">${esc(d.name)}</h2><div class="pair">${pair(d)}</div></div>`).join("");
+  watchVideos();syncCb();setSh()}
+function toggleCmp(k){const i=CMP.indexOf(k);
+  if(i>=0)CMP.splice(i,1);
+  else if(CMP.length>=3){toast("最多同時比較 3 個，請先移出一個");return}
+  else CMP.push(k);
+  renderCmp()}
+$("#cmp").onclick=e=>{const t=e.target;
+  const cx=t.closest("[data-cx]");if(cx){toggleCmp(cx.dataset.cx);return}
+  const cm=t.closest("[data-cm]");if(cm){CMODE=cm.dataset.cm;setP("fx_cmode",CMODE);$("#cmp").dataset.m=CMODE;document.querySelectorAll("#cmpseg button").forEach(b=>b.classList.toggle("on",b.dataset.cm===CMODE));return}
+  if(t.closest("#cmpcol")){CCOL=!CCOL;$("#cmp").classList.toggle("col",CCOL);$("#cmpcol").textContent=CCOL?"展開 ▾":"收合 ▴";setSh();return}
+  if(t.closest("#cmpclr")){CMP=[];renderCmp();return}
+  const cp=t.closest("[data-cp]");if(cp){copyText(cp.dataset.cp);return}
+  const b=t.closest(".box");if(b)openLB(b)};
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(setSh).observe($("#stick"));
+addEventListener("resize",setSh);
+
 /* ===== 手機：篩選面板、回到最上方 ===== */
 $("#fbtn").onclick=()=>{$("#stick").classList.toggle("open");fbtnLabel()};
 const goTop=()=>scrollTo({top:0,behavior:"smooth"});
@@ -555,7 +623,7 @@ if(ADMIN){["add","imp","vexp","vimp"].forEach(id=>$("#"+id).style.display="");$(
 readURL();refreshSrc();
 setFs(getP("fx_fs")||"m");
 setTh(getP("fx_th")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
-syncControls();bar();render();
+syncControls();bar();render();renderCmp();
 </script>
 </body>
 </html>
