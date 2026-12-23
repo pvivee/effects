@@ -342,6 +342,6 @@ const DATA = [
  {"name":"경계의 와류","date":"","src":"G29 종막의 찬가 CLEAR EVENT","colors":["白","黑"],"tw":false,"tr":{"kr":"경계의 와류"},"video":{"url":"videos/9_f58865fd.mp4","link":"https://mabinogi.nexon.com/page/event/2026/1127_clear/index.asp","cut":8.11}},
  {"name":"달콤한 별","date":"","src":"빛나는 별로 성장할 시간  FEVER SEASON","colors":["綠","粉","彩"],"tw":false,"tr":{"kr":"달콤한 별"},"video":{"url":"videos/9_2.mp4","link":"https://mabinogi.nexon.com/page/event/2026/1210_fever/index.asp","cut":12.12}},
  {"name":"영원한 별","date":"","src":"빛나는 별로 성장할 시간  FEVER SEASON","colors":["藍"],"tw":false,"tr":{"kr":"영원한 별"},"video":{"url":"videos/10_2.mp4","link":"https://mabinogi.nexon.com/page/event/2026/1210_fever/index.asp","cut":12.17}},
- {"name":"ミッドナイトプラネタリウム","date":"","src":"セレネルウィッシュボックス","colors":["藍","紫"],"tw":false,"tr":{"jp":"ミッドナイトプラネタリウム"},"video":{"url":"videos/27_4.mp4","link":"https://mabinogi.nexon.co.jp/notice/infoBoardContent.asp?ix=11169","cut":10.17}},
- {"name":"ブロッサムプラネタリウム","date":"","src":"セレネルウィッシュボックス","colors":["紅","粉"],"tw":false,"tr":{"jp":"ブロッサムプラネタリウム"},"video":{"url":"videos/28_4.mp4","link":"https://mabinogi.nexon.co.jp/notice/infoBoardContent.asp?ix=11169","cut":15.29}}
+ {"name":"ミッドナイトプラネタリウム","date":"","src":"セレネルウィッシュボックス","colors":["藍","紫"],"tw":false,"tr":{"cn":"午夜天体投影","jp":"ミッドナイトプラネタリウム"},"video":{"url":"videos/27_4.mp4","link":"https://mabinogi.nexon.co.jp/notice/infoBoardContent.asp?ix=11169","cut":10.17}},
+ {"name":"ブロッサムプラネタリウム","date":"","src":"セレネルウィッシュボックス","colors":["紅","粉"],"tw":false,"tr":{"cn":"绽放天体投影","jp":"ブロッサムプラネタリウム"},"video":{"url":"videos/28_4.mp4","link":"https://mabinogi.nexon.co.jp/notice/infoBoardContent.asp?ix=11169","cut":15.29}}
 ];
