@@ -54,11 +54,14 @@ main{padding:14px 16px;max-width:2000px;margin:auto}
 .box[data-st="load"]::after{content:"載入中 " attr(data-p)}
 .cb{position:absolute;left:6px;top:6px;border:0;background:none;padding:0 4px;font-size:1.1em;color:var(--sub);line-height:1;opacity:.75}
 .cb.on{color:var(--ac);opacity:1}
-#cmp{border-top:1px solid var(--bd);padding:6px 0 4px;background:var(--bg);margin-top:8px}
+#cmp{position:absolute;left:0;right:0;top:100%;padding:6px 16px 8px;background:var(--bg);border-bottom:1px solid var(--bd);box-shadow:0 8px 12px rgba(0,0,0,.22)}
+#stick.open #cmp{display:none!important}
 .cmph{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
 .cmph .hint{color:var(--sub)}
-.cmpb{display:grid;grid-template-columns:repeat(var(--cn,3),minmax(0,1fr));gap:8px;margin-top:6px}
-#cmp.col .cmpb{display:none}
+.cmpn{display:none;flex:1 1 120px;min-width:0;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cmp.scr .cmpn,#cmp.col .cmpn{display:block}
+.cmpb{display:grid;grid-template-columns:repeat(var(--cn,3),minmax(0,1fr));gap:8px;margin-top:6px;overflow:hidden;max-height:700px;transition:max-height .22s ease,opacity .18s ease,margin-top .22s ease}
+#cmp.col .cmpb,#cmp.scr .cmpb{max-height:0;opacity:0;margin-top:0}
 .cmpc{padding:6px}
 .cmpc h2{margin:0 18px;font-size:.9em}
 .cmpc .cx{position:absolute;right:3px;top:3px;border:0;background:none;color:var(--sub);padding:0 4px;font-size:1em;line-height:1}
@@ -114,7 +117,13 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
   header{display:contents}
   .top{padding:10px 12px 0}
   #stick{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 12px;border-bottom:1px solid var(--bd)}
-  #cmp{position:sticky;top:var(--sh,56px);z-index:5;padding:6px 12px;margin-top:0}
+  #cmp{padding:6px 12px 8px}
+  .cmph .hint{display:none}
+  .cmpb{gap:6px}
+  .cmpc{display:flex;flex-direction:column;padding:4px}
+  .cmpc .pair{order:1;margin-top:0}
+  .cmpc h2{order:2;margin:3px 0 0;font-size:.74em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmpc .cx{top:6px;right:6px;width:20px;height:20px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:12px;z-index:2}
   #fbtn{display:inline-block}
   .mx{display:none!important}
   #stick.open{max-height:75vh;overflow:auto}
@@ -153,17 +162,17 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
     <button id="vimp" style="display:none">套用影片對照</button>
   </div>
   <div class="row mx" id="colors"></div>
-  </div>
   <div id="cmp" style="display:none">
-    <div class="cmph"><b id="cmpt"></b><span class="hint" id="cmph"></span>
+    <div class="cmph" id="cmpbar"><b id="cmpt"></b><span class="cmpn" id="cmpn"></span><span class="hint" id="cmph"></span>
       <span class="seg" id="cmpseg" title="要比較哪個畫面"><button data-cm="idle">待機</button><button data-cm="atk">攻擊</button><button data-cm="both">並排</button></span>
       <button id="cmpcol" type="button"></button><button id="cmpclr" type="button">清空</button></div>
     <div class="cmpb" id="cmpb"></div>
   </div>
+  </div>
 </header>
 <button id="up" type="button" title="回到最上方" aria-label="回到最上方">↑</button>
 <div id="bar" class="row" style="display:none;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--bd);margin:0"><b>管理模式</b><span id="bt" style="font-size:13px"></span><button id="exp">匯出全部資料</button><button id="rst">放棄修改</button></div>
-<main><div id="note"></div><div id="grid"></div><div id="more"></div></main>
+<main><div id="cmpsp"></div><div id="note"></div><div id="grid"></div><div id="more"></div></main>
 
 <dialog id="dlg">
   <h3 id="dh" style="margin:0">新增特效</h3>
@@ -382,7 +391,8 @@ function unloadCard(c){loaded.delete(c);
   vids(c).forEach(v=>{v.pause();PL.delete(v);v.removeAttribute("src");v.dataset.f="";try{v.load()}catch(e){}v.parentNode.dataset.st="";v.parentNode.dataset.p=""});
   const e=c._e;if(e){e.refs--;c._e=null;const u=vids(c)[0]&&vids(c)[0].dataset.src;if(e.done&&e.u&&e.refs<=0&&u){idleB.push(u);trimB()}}}
 function reconcile(){
-  const vis=[...visP].filter(c=>loaded.has(c)&&c.isConnected);
+  const tr=$("#cmp"),off=tr.classList.contains("scr")||tr.classList.contains("col")||tr.style.display==="none"||$("#stick").classList.contains("open");
+  const vis=[...visP].filter(c=>loaded.has(c)&&c.isConnected&&!(off&&c.closest("#cmp")));
   vis.sort((x,y)=>{const a=x.getBoundingClientRect(),b=y.getBoundingClientRect();return Math.round(a.top)-Math.round(b.top)||a.left-b.left});
   const play=new Set(vis.slice(0,PLAYMAX()));
   loaded.forEach(c=>vids(c).forEach(v=>{
@@ -554,38 +564,47 @@ $("#impf").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new File
 
 /* ===== 並排比較：把 2～3 個特效固定在畫面最上方同時播放 ===== */
 let CMP=[];try{CMP=JSON.parse(getP("fx_cmp")||"[]").slice(0,3)}catch(e){}
+const cmpMax=()=>mobileQ()?2:3;   /* 手機畫面窄，最多同時比較 2 個；電腦 3 個 */
 let CMODE=getP("fx_cmode")||(mobileQ()?"idle":"both"),CCOL=false;
-const setSh=()=>root.style.setProperty("--sh",$("#stick").offsetHeight+"px");
+/* 佔位：比較列是浮在上面的，所以在頁面最上方留一塊同樣高度的空白，避免一開始就蓋住第一排特效（收合時版面不變，捲動才不會跳） */
+function updSp(){const t=$("#cmp"),sp=$("#cmpsp");
+  if(t.style.display==="none"){sp.style.height="0";return}
+  sp.style.height=($("#cmpbar").offsetHeight+(CCOL?0:$("#cmpb").scrollHeight+6)+16)+"px"}
+const setSh=updSp;
 function syncCb(){document.querySelectorAll(".cb").forEach(b=>b.classList.toggle("on",CMP.includes(b.dataset.k)))}
 function renderCmp(){const t=$("#cmp");
   t.querySelectorAll(".card").forEach(c=>{if(loaded.has(c))unloadCard(c);visP.delete(c)});
-  const L=CMP.map(k=>D.find(d=>key(d)===k)).filter(Boolean);CMP=L.map(key);setP("fx_cmp",JSON.stringify(CMP));
-  if(!L.length){t.style.display="none";$("#cmpb").innerHTML="";syncCb();setSh();return}
+  const L=CMP.map(k=>D.find(d=>key(d)===k)).filter(Boolean).slice(0,cmpMax());CMP=L.map(key);setP("fx_cmp",JSON.stringify(CMP));
+  if(!L.length){t.style.display="none";$("#cmpb").innerHTML="";syncCb();updSp();return}
   t.style.display="";t.dataset.m=CMODE;t.classList.toggle("col",CCOL);
-  $("#cmpt").textContent=`比較（${L.length}/3）`;
+  $("#cmpt").textContent=`比較（${L.length}/${cmpMax()}）`;$("#cmpn").textContent=L.map(d=>d.name).join("　vs　");
   $("#cmph").textContent=L.length<2?"再點另一個特效的 ⚖，就能並排比較":"";
   $("#cmpcol").textContent=CCOL?"展開 ▾":"收合 ▴";
   document.querySelectorAll("#cmpseg button").forEach(b=>b.classList.toggle("on",b.dataset.cm===CMODE));
   t.style.setProperty("--cn",L.length);
   $("#cmpb").innerHTML=L.map(d=>`<div class="card cmpc${d.video&&d.video.url?" hv":""}"><button class="cx" data-cx="${esc(key(d))}" title="移出比較">✕</button><h2 class="cp" data-cp="${esc(d.name)}" title="點一下複製名稱">${esc(d.name)}</h2><div class="pair">${pair(d)}</div></div>`).join("");
-  watchVideos();syncCb();setSh()}
+  watchVideos();syncCb();updSp();reconcileSoon()}
 function toggleCmp(k){const i=CMP.indexOf(k);
   if(i>=0)CMP.splice(i,1);
-  else if(CMP.length>=3){toast("最多同時比較 3 個，請先移出一個");return}
+  else if(CMP.length>=cmpMax()){toast(`${mobileQ()?"手機":""}最多同時比較 ${cmpMax()} 個，請先移出一個`);return}
   else CMP.push(k);
   renderCmp()}
 $("#cmp").onclick=e=>{const t=e.target;
   const cx=t.closest("[data-cx]");if(cx){toggleCmp(cx.dataset.cx);return}
   const cm=t.closest("[data-cm]");if(cm){CMODE=cm.dataset.cm;setP("fx_cmode",CMODE);$("#cmp").dataset.m=CMODE;document.querySelectorAll("#cmpseg button").forEach(b=>b.classList.toggle("on",b.dataset.cm===CMODE));return}
-  if(t.closest("#cmpcol")){CCOL=!CCOL;$("#cmp").classList.toggle("col",CCOL);$("#cmpcol").textContent=CCOL?"展開 ▾":"收合 ▴";setSh();return}
+  if(t.closest("#cmpcol")){CCOL=!CCOL;$("#cmp").classList.toggle("col",CCOL);$("#cmpcol").textContent=CCOL?"展開 ▾":"收合 ▴";updSp();reconcileSoon();return}
   if(t.closest("#cmpclr")){CMP=[];renderCmp();return}
   const cp=t.closest("[data-cp]");if(cp){copyText(cp.dataset.cp);return}
   const b=t.closest(".box");if(b)openLB(b)};
-if(typeof ResizeObserver!=="undefined")new ResizeObserver(setSh).observe($("#stick"));
+let scrT;
+addEventListener("scroll",()=>{const t=$("#cmp");if(t.style.display==="none"||CCOL)return;
+  if(!t.classList.contains("scr")){t.classList.add("scr");reconcileSoon()}
+  clearTimeout(scrT);scrT=setTimeout(()=>{t.classList.remove("scr");reconcileSoon()},450)},{passive:true});
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(updSp).observe($("#cmp"));
 addEventListener("resize",setSh);
 
 /* ===== 手機：篩選面板、回到最上方 ===== */
-$("#fbtn").onclick=()=>{$("#stick").classList.toggle("open");fbtnLabel()};
+$("#fbtn").onclick=()=>{$("#stick").classList.toggle("open");fbtnLabel();reconcileSoon()};
 const goTop=()=>scrollTo({top:0,behavior:"smooth"});
 $(".top h1").onclick=goTop;$("#up").onclick=goTop;
 let lastY=0,upT;
