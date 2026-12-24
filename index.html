@@ -56,8 +56,10 @@ main{padding:14px 16px;max-width:2000px;margin:auto}
 .cb.on{color:var(--ac);opacity:1}
 #cmp{position:absolute;left:0;right:0;top:100%;padding:6px 16px 8px;background:var(--bg);border-bottom:1px solid var(--bd);box-shadow:0 8px 12px rgba(0,0,0,.22)}
 #stick.open #cmp{display:none!important}
-.cmph{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
-.cmph .hint{color:var(--sub)}
+.cmph{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;font-size:13px;min-height:30px}
+.cmph b{white-space:nowrap;flex:none}
+.cmph button,.cmph .seg{flex:none}
+.cmph .hint{display:none;color:var(--sub)}
 .cmpn{display:none;flex:1 1 120px;min-width:0;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cmp.scr .cmpn,#cmp.col .cmpn{display:block}
 .cmpb{display:grid;grid-template-columns:repeat(var(--cn,3),minmax(0,1fr));gap:8px;margin-top:6px;overflow:hidden;max-height:700px;transition:max-height .22s ease,opacity .18s ease,margin-top .22s ease}
@@ -118,7 +120,9 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
   .top{padding:10px 12px 0}
   #stick{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 12px;border-bottom:1px solid var(--bd)}
   #cmp{padding:6px 12px 8px}
-  .cmph .hint{display:none}
+  .cmph{gap:4px;font-size:12px}
+  .cmph button{padding:3px 7px;font-size:12px}
+  .cmpn{display:none!important}
   .cmpb{gap:6px}
   .cmpc{display:flex;flex-direction:column;padding:4px}
   .cmpc .pair{order:1;margin-top:0}
@@ -131,6 +135,18 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
   #stick.open select.mx{display:inline-block!important}
   input,select,textarea{font-size:16px}
   main{padding:10px 12px}
+}
+@media(min-width:1100px){
+  #cmp{position:fixed;top:var(--hh,210px);right:16px;left:auto;width:340px;max-height:calc(100vh - var(--hh,210px) - 16px);overflow-y:auto;border:1px solid var(--bd);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.3);padding:8px}
+  html.hascmp main{padding-right:376px}
+  html.hascmp{--n:4}html.hascmp[data-sz="s"]{--n:6}html.hascmp[data-sz="l"]{--n:2}
+  .cmph{flex-wrap:wrap}.cmph .hint{display:inline}
+  .cmpn{display:none!important}
+  #cmp .cmpb,#cmp.scr .cmpb{grid-template-columns:1fr;max-height:none;opacity:1;margin-top:6px;transition:none}
+  #cmp[data-m="idle"] .cmpb,#cmp[data-m="atk"] .cmpb{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #cmp.col .cmpb{display:none}
+  .cmpc .box{max-width:none}
+  #cmpsp{display:none}
 }
 </style>
 </head>
@@ -564,17 +580,20 @@ $("#impf").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new File
 
 /* ===== 並排比較：把 2～3 個特效固定在畫面最上方同時播放 ===== */
 let CMP=[];try{CMP=JSON.parse(getP("fx_cmp")||"[]").slice(0,3)}catch(e){}
+const wideQ=()=>matchMedia("(min-width:1100px)").matches;   /* 寬螢幕：比較列放右側；窄螢幕：放上方 */
 const cmpMax=()=>mobileQ()?2:3;   /* 手機畫面窄，最多同時比較 2 個；電腦 3 個 */
 let CMODE=getP("fx_cmode")||(mobileQ()?"idle":"both"),CCOL=false;
 /* 佔位：比較列是浮在上面的，所以在頁面最上方留一塊同樣高度的空白，避免一開始就蓋住第一排特效（收合時版面不變，捲動才不會跳） */
 function updSp(){const t=$("#cmp"),sp=$("#cmpsp");
-  if(t.style.display==="none"){sp.style.height="0";return}
+  if(t.style.display==="none"||wideQ()){sp.style.height="0";return}
   sp.style.height=($("#cmpbar").offsetHeight+(CCOL?0:$("#cmpb").scrollHeight+6)+16)+"px"}
+const setHH=()=>root.style.setProperty("--hh",$("header").offsetHeight+"px");
 const setSh=updSp;
 function syncCb(){document.querySelectorAll(".cb").forEach(b=>b.classList.toggle("on",CMP.includes(b.dataset.k)))}
 function renderCmp(){const t=$("#cmp");
   t.querySelectorAll(".card").forEach(c=>{if(loaded.has(c))unloadCard(c);visP.delete(c)});
   const L=CMP.map(k=>D.find(d=>key(d)===k)).filter(Boolean).slice(0,cmpMax());CMP=L.map(key);setP("fx_cmp",JSON.stringify(CMP));
+  root.classList.toggle("hascmp",L.length>0);setHH();
   if(!L.length){t.style.display="none";$("#cmpb").innerHTML="";syncCb();updSp();return}
   t.style.display="";t.dataset.m=CMODE;t.classList.toggle("col",CCOL);
   $("#cmpt").textContent=`比較（${L.length}/${cmpMax()}）`;$("#cmpn").textContent=L.map(d=>d.name).join("　vs　");
@@ -597,11 +616,13 @@ $("#cmp").onclick=e=>{const t=e.target;
   const cp=t.closest("[data-cp]");if(cp){copyText(cp.dataset.cp);return}
   const b=t.closest(".box");if(b)openLB(b)};
 let scrT;
-addEventListener("scroll",()=>{const t=$("#cmp");if(t.style.display==="none"||CCOL)return;
+let sy0=scrollY;
+addEventListener("scroll",()=>{const t=$("#cmp"),dy=Math.abs(scrollY-sy0);sy0=scrollY;
+  if(t.style.display==="none"||CCOL||wideQ()||dy<3)return;
   if(!t.classList.contains("scr")){t.classList.add("scr");reconcileSoon()}
   clearTimeout(scrT);scrT=setTimeout(()=>{t.classList.remove("scr");reconcileSoon()},450)},{passive:true});
-if(typeof ResizeObserver!=="undefined")new ResizeObserver(updSp).observe($("#cmp"));
-addEventListener("resize",setSh);
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(setHH).observe($("header"));
+addEventListener("resize",()=>{updSp();setHH()});
 
 /* ===== 手機：篩選面板、回到最上方 ===== */
 $("#fbtn").onclick=()=>{$("#stick").classList.toggle("open");fbtnLabel();reconcileSoon()};
