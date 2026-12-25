@@ -138,19 +138,28 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
   input,select,textarea{font-size:16px}
   main{padding:10px 12px}
 }
+#cmpbig{display:none}
 @media(min-width:1100px){
-  #cmp{position:fixed;top:var(--hh,210px);right:16px;left:auto;width:340px;max-height:calc(100vh - var(--hh,210px) - 16px);overflow-y:auto;border:1px solid var(--bd);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.3);padding:8px}
-  html.hascmp main{padding-right:376px}
-  html.hascmp{--n:4}html.hascmp[data-sz="s"]{--n:6}html.hascmp[data-sz="l"]{--n:2}
-  #cmp{padding:0}
-  .cmph{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px;border-bottom:1px solid var(--bd)}
+  :root{--pw:clamp(440px,36vw,720px)}
+  #cmp{position:fixed;top:var(--hh,210px);right:16px;left:auto;width:var(--pw);max-height:calc(100vh - var(--hh,210px) - 16px);overflow-y:auto;border:1px solid var(--bd);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.3);padding:0}
+  html.hascmp main{padding-right:calc(var(--pw) + 36px)}
+  html.hascmp .grid{grid-template-columns:repeat(auto-fill,minmax(var(--cw),1fr))}
+  .cmph{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px;border-bottom:1px solid var(--bd);grid-template-columns:1fr auto auto auto}
+  #cmpbig{display:inline-block}
   .cmph .hint{display:block}
   #cmp .cmpb,#cmp.scr .cmpb{grid-template-columns:repeat(var(--cn,2),minmax(0,1fr));max-height:none;opacity:1;margin-top:0;padding:8px;transition:none}
   #cmp .cmpc .pair{grid-template-columns:1fr}
   #cmp.col .cmpb{display:none}
-  .cmpc .box{max-width:200px}
+  .cmpc .box{max-width:none}
+  .cmpc h2{font-size:1em}
   #cmpsp{display:none}
 }
+.cmpbig{display:grid;gap:22px;justify-content:center;align-items:start;color:#fff}
+.cbcol h3{margin:0 0 6px;text-align:center;font-size:19px;color:var(--ac);font-weight:700}
+.cbp{margin-bottom:8px;text-align:center}
+.cbp span{display:block;font-size:13px;color:#ccc;margin-bottom:3px}
+.cbcol video,.cbcol img,.cbcol .none{display:block;background:#000;border-radius:8px;object-fit:contain}
+.cbcol .none{display:flex;align-items:center;justify-content:center;color:#888}
 </style>
 </head>
 <body>
@@ -182,7 +191,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--sub)}
   </div>
   <div class="row mx" id="colors"></div>
   <div id="cmp" style="display:none">
-    <div class="cmph" id="cmpbar"><b id="cmpt"></b><button id="cmpcol" type="button"></button><button id="cmpclr" type="button">清空</button>
+    <div class="cmph" id="cmpbar"><b id="cmpt"></b><button id="cmpbig" type="button" title="用整個畫面把比較的特效放到最大">⛶ 放大比較</button><button id="cmpcol" type="button"></button><button id="cmpclr" type="button">清空</button>
       <span class="seg" id="cmpseg" title="要比較哪個畫面"><button data-cm="idle">待機</button><button data-cm="atk">攻擊</button><button data-cm="both">並排</button></span>
       <span class="hint" id="cmph"></span></div>
     <div class="cmpb" id="cmpb"></div>
@@ -614,6 +623,7 @@ function toggleCmp(k){const i=CMP.indexOf(k);
   else CMP.push(k);
   renderCmp()}
 $("#cmp").onclick=e=>{const t=e.target;
+  if(t.closest("#cmpbig")){openCmpLB();return}
   const cx=t.closest("[data-cx]");if(cx){toggleCmp(cx.dataset.cx);return}
   const cm=t.closest("[data-cm]");if(cm){CMODE=cm.dataset.cm;setP("fx_cmode",CMODE);$("#cmp").dataset.m=CMODE;document.querySelectorAll("#cmpseg button").forEach(b=>b.classList.toggle("on",b.dataset.cm===CMODE));return}
   if(t.closest("#cmpcol")){CCOL=!CCOL;$("#cmp").classList.toggle("col",CCOL);$("#cmpcol").textContent=CCOL?"展開 ▾":"收合 ▴";updSp();reconcileSoon();return}
@@ -628,6 +638,21 @@ addEventListener("scroll",()=>{const t=$("#cmp"),dy=Math.abs(scrollY-sy0);sy0=sc
   clearTimeout(scrT);scrT=setTimeout(()=>{t.classList.remove("scr");reconcileSoon()},450)},{passive:true});
 if(typeof ResizeObserver!=="undefined")new ResizeObserver(setHH).observe($("header"));
 addEventListener("resize",()=>{updSp();setHH()});
+
+/* ===== 放大比較：用整個畫面把比較的特效並排放到最大（欄＝特效，列＝待機／攻擊，上下左右都對齊） ===== */
+function openCmpLB(){
+  const L=CMP.map(k=>D.find(d=>key(d)===k)).filter(Boolean);if(!L.length)return;
+  const rows=CMODE==="both"?["idle","atk"]:[CMODE],lab={idle:"待機",atk:"攻擊"},N=L.length;
+  const ps=Math.max(120,Math.floor(Math.min((innerHeight*0.92-60)/rows.length-34,innerWidth*0.96/N-26)));
+  const pane=(d,w)=>{const v=d.video,st=`style="width:${ps}px;height:${ps}px"`;
+    if(v&&v.url){const e=blobs.get(v.url),src=(e&&e.done&&e.u)||v.url,a=w==="idle"?(v.start||0):(v.cut||0),b=w==="idle"?(v.cut||0):(v.end||0);
+      return `<video muted playsinline autoplay data-a="${a}" data-b="${b}" src="${esc(src)}" ${st}></video>`}
+    const o=w==="idle"?d.idle:d.atk;
+    return o&&o.img?`<img src="${esc(o.img)}" ${st}>`:`<div class="none" ${st}>尚未放圖</div>`};
+  $("#lbc").innerHTML=`<div class="cmpbig" style="grid-template-columns:repeat(${N},auto)">`+
+    L.map(d=>`<div class="cbcol"><h3>${esc(d.name)}</h3>${rows.map(w=>`<div class="cbp"><span>${lab[w]}</span>${pane(d,w)}</div>`).join("")}</div>`).join("")+`</div>`;
+  $("#lbc").querySelectorAll("video").forEach(x=>{PL.add(x);x.addEventListener("loadedmetadata",()=>{x.currentTime=+x.dataset.a;x.play().catch(()=>{})})});
+  $("#lb").classList.add("on")}
 
 /* ===== 手機：篩選面板、回到最上方 ===== */
 $("#fbtn").onclick=()=>{$("#stick").classList.toggle("open");fbtnLabel();reconcileSoon()};
